@@ -16,6 +16,9 @@ Update this file as the application structure, tooling, and conventions are esta
 
 ## Stack-specific rules
 
+- Use React fully for the frontend: build the UI from reusable components, use props and composition for shared behavior, and use hooks for stateful or side-effect logic.
+- Split React code into focused files and components so files remain reasonably short, readable, and easy to test. Avoid large monolithic page components.
+- Separate presentation, stateful behavior, data access, and utility logic when that improves clarity. Keep reusable components and hooks in appropriate shared directories.
 - Keep frontend code in React and use Tailwind utility classes for styling.
 - Use Lucide Icons instead of creating ad hoc SVG icons or adding another icon library.
 - Use Recharts for charting and data visualization instead of introducing another charting library.
