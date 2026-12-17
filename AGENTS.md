@@ -34,6 +34,7 @@ Update this file as the application structure, tooling, and conventions are esta
 
 ## Development guidelines
 
+- Before implementing, modifying, or reviewing any feature, read and follow `docs/mvp-spec.md` as the authoritative product specification; treat it as the source of truth and ask for clarification before deviating from it.
 - Prefer small, focused changes that match the existing project style.
 - Use modern JavaScript unless the project later specifies another runtime or language level.
 - Avoid adding dependencies when the standard library or existing tooling is sufficient.
