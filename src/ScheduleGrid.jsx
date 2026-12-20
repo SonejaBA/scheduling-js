@@ -29,7 +29,9 @@ export default function ScheduleGrid({ staff, timeSlots }) {
                 {time}
               </th>
               {staff.map(person => (
-                <td key={person.id} className="border-t border-l border-slate-200" />
+                <td key={person.id} className="border-t border-l border-slate-200">
+                  <input className="w-full border-none bg-transparent focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                </td>
               ))}
             </tr>
           ))}
