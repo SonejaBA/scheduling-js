@@ -1,5 +1,15 @@
 # AGENTS.md
 
+## Learning goals and workflow
+
+The user has a working scheduler in Google Sheets and Apps Script and is new to JavaScript. Use this rebuild to teach JavaScript and React alongside how to guide Codex, review its work, and verify the results.
+
+- Work on one small, reviewable step at a time. Split larger features in the MVP spec across several lessons.
+- Before editing, explain the goal, the main concept, and how to tell whether the change works.
+- Keep the change focused on that goal. Explain unfamiliar syntax in plain language and connect it to the existing Sheets workflow when helpful.
+- After editing, walk through the important parts of the diff, point out assumptions, and show how to check the result. Include a practical Codex tip, such as how to narrow a prompt or challenge an assumption.
+- Stop after the current step so the user can review it and ask questions. Wait for the user to continue before starting the next step.
+
 ## Project overview
 
 This repository is a JavaScript web application. The required stack is:
@@ -29,7 +39,7 @@ Update this file as the application structure, tooling, and conventions are esta
 ## Repository layout
 
 - Keep application source code in a clearly named directory such as `src/`.
-- Keep tests close to the code they cover or in `test/`/`tests/`, following the convention introduced by the project tooling.
+- Keep tests in `tests/` and mirror the directory structure of the source they cover.
 - Do not modify `.git/`, `.agents/`, `.aws/`, or `.codex/` unless a task explicitly requires it.
 
 ## Development guidelines
@@ -43,7 +53,12 @@ Update this file as the application structure, tooling, and conventions are esta
 
 ## Validation
 
-No package manager, build command, lint command, or test runner is configured yet. Once `package.json` and tooling are added, document the canonical commands here and run the relevant checks before handing off changes.
+Use Node.js 20.19+ on the 20.x line or 22.12+ on newer lines.
+
+- Run `npm ci` to install the dependencies in `package-lock.json`.
+- Run `npm run dev` to start the Vite development server.
+- Run `npm test` to run the Node.js tests.
+- Run `npm run build` to create the production build in `dist/`.
 
 ## Git and generated files
 
