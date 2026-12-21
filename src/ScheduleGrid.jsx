@@ -1,16 +1,38 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 export default function ScheduleGrid({ staff, timeSlots }) {
   const [hoveredCell, setHoveredCell] = useState(null)
+  const [gridWidth, setGridWidth] = useState(0)
+  const gridContainerRef = useRef(null)
+  const timeColumnWidth = 96
+  const staffColumnWidth = staff.length
+    ? (gridWidth - timeColumnWidth) / staff.length
+    : 0
+  const showStaffNames = staffColumnWidth >= 88
+
+  useEffect(() => {
+    const gridContainer = gridContainerRef.current
+
+    if (!gridContainer) return
+
+    const resizeObserver = new ResizeObserver(([entry]) => {
+      setGridWidth(entry.contentRect.width)
+    })
+
+    resizeObserver.observe(gridContainer)
+
+    return () => resizeObserver.disconnect()
+  }, [])
 
   return (
     <div
+      ref={gridContainerRef}
       className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm"
       onMouseLeave={() => setHoveredCell(null)}
     >
       <table
         aria-label="Staff schedule"
-        className="h-[calc(100dvh-9rem)] w-full min-w-[58rem] table-fixed border-separate border-spacing-0 text-sm sm:h-[calc(100dvh-7rem)]"
+        className="h-[calc(100dvh-9rem)] w-full min-w-[42rem] table-fixed border-separate border-spacing-0 text-sm sm:h-[calc(100dvh-7rem)]"
       >
         <thead>
           <tr>
@@ -27,7 +49,9 @@ export default function ScheduleGrid({ staff, timeSlots }) {
                   className={`h-14 border-l border-slate-200 font-semibold ${isHoveredColumn ? 'bg-teal-100' : ''}`}
                 >
                   <div className="flex items-center justify-center">
-                    {person.name}
+                    <span title={person.name}>
+                      {showStaffNames ? person.name : person.name[0]}
+                    </span>
                   </div>
                 </th>
               )
