@@ -1,12 +1,12 @@
 export const staff = [
-  { id: 1, name: 'Maya', color: 'bg-teal-100 text-teal-800' },
-  { id: 2, name: 'James', color: 'bg-blue-100 text-blue-800' },
-  { id: 3, name: 'Sofia', color: 'bg-violet-100 text-violet-800' },
-  { id: 4, name: 'Ethan', color: 'bg-amber-100 text-amber-800' },
-  { id: 5, name: 'Olivia', color: 'bg-rose-100 text-rose-800' },
-  { id: 6, name: 'Lucas', color: 'bg-sky-100 text-sky-800' },
-  { id: 7, name: 'Nina', color: 'bg-emerald-100 text-emerald-800' },
-  { id: 8, name: 'Kai', color: 'bg-indigo-100 text-indigo-800' },
+  { id: 1, name: 'Maya' },
+  { id: 2, name: 'James' },
+  { id: 3, name: 'Sofia' },
+  { id: 4, name: 'Ethan' },
+  { id: 5, name: 'Olivia' },
+  { id: 6, name: 'Lucas' },
+  { id: 7, name: 'Nina' },
+  { id: 8, name: 'Kai' },
 ]
 
 const SCHEDULE_START_MINUTES = 8 * 60

@@ -26,10 +26,7 @@ export default function ScheduleGrid({ staff, timeSlots }) {
                   scope="col"
                   className={`h-14 border-l border-slate-200 font-semibold ${isHoveredColumn ? 'bg-teal-100' : ''}`}
                 >
-                  <div className="flex items-center justify-center gap-2">
-                    <span aria-hidden="true" className={`grid size-7 place-items-center rounded-full text-xs ${person.color}`}>
-                      {person.name[0]}
-                    </span>
+                  <div className="flex items-center justify-center">
                     {person.name}
                   </div>
                 </th>
