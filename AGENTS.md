@@ -65,3 +65,9 @@ Use Node.js 20.19+ on the 20.x line or 22.12+ on newer lines.
 - Do not commit secrets, credentials, local environment files, or generated build artifacts.
 - Keep commits focused and avoid unrelated formatting or cleanup.
 - Inspect the diff before completing a task.
+
+
+## Code readability
+
+- Make sure to focus on readability of code by having straightforward variable names and leaving empty lines between chunks of code. 
+- An example could be leaving a gap between two parent divs to be able to easily distinguish the two separate elements.
