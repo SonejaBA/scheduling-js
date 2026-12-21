@@ -34,11 +34,14 @@ export default function ScheduleGrid({ staff, timeSlots }) {
         aria-label="Staff schedule"
         className="h-[calc(100dvh-9rem)] w-full min-w-[42rem] table-fixed border-separate border-spacing-0 text-sm sm:h-[calc(100dvh-7rem)]"
       >
+        {/* Table header */}
         <thead>
           <tr>
             <th scope="col" className="sticky left-0 w-24 bg-slate-100 font-semibold text-slate-700">
               Time
             </th>
+
+            {/* Staff column header */}
             {staff.map(person => {
               const isHoveredColumn = hoveredCell?.staffId === person.id
 
@@ -46,13 +49,18 @@ export default function ScheduleGrid({ staff, timeSlots }) {
                 <th
                   key={person.id}
                   scope="col"
-                  className={`h-14 border-l border-slate-200 font-semibold ${isHoveredColumn ? 'bg-teal-100' : ''}`}
+                  className={`group relative h-14 border-l border-slate-200 font-semibold ${isHoveredColumn ? 'bg-teal-100' : ''}`}
                 >
                   <div className="flex items-center justify-center">
-                    <span title={person.name}>
+                    <span aria-label={person.name}>
                       {showStaffNames ? person.name : person.name[0]}
                     </span>
                   </div>
+                  {!showStaffNames && (
+                    <span className="invisible absolute left-1/2 top-full z-20 -translate-x-1/2 whitespace-nowrap rounded bg-slate-900 px-2 py-1 text-xs font-medium text-white group-hover:visible">
+                      {person.name}
+                    </span>
+                  )}
                 </th>
               )
             })}
