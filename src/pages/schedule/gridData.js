@@ -15,7 +15,8 @@ function formatTimeSlot(minutes) {
 function createTimeSlots(startMinutes, endMinutes, slotLengthMinutes) {
   const slots = []
 
-  for (let minutes = startMinutes; minutes <= endMinutes; minutes += slotLengthMinutes) {
+  // Each row starts a slot, so closing time does not get its own row.
+  for (let minutes = startMinutes; minutes < endMinutes; minutes += slotLengthMinutes) {
     slots.push(formatTimeSlot(minutes))
   }
 

@@ -4,6 +4,8 @@
 
 For the first iteration, the main goal is to have a scheduling matrix grid with 30-minute increments as rows and staff names as the columns.
 
+Each row labels the start of a 30-minute slot. The office closes at 6:00 PM, so the final row is 5:30 PM and covers 5:30–6:00 PM. There is no 6:00 PM row.
+
 The main logic of the website will be placing cells on the matrix to calculate how much headcount there is for each station.
 
 Examples of matrix logic are explained after the conventions.
