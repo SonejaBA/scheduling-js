@@ -1,11 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { staff, timeSlots } from '../src/gridData.js'
-
-test('each staff column has its own ID', () => {
-  const ids = staff.map(person => person.id)
-  assert.equal(new Set(ids).size, staff.length)
-})
+import { timeSlots } from '../../../src/pages/schedule/gridData.js'
 
 test('the grid has half-hour rows from 8 AM through 6 PM', () => {
   assert.deepEqual(timeSlots, [

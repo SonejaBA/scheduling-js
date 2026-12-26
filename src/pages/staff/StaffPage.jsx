@@ -1,26 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { GripVertical, UserPlus, UserRoundX } from 'lucide-react'
 
-const STAFF_STORAGE_KEY = 'scheduling-js.staff-manager.v1'
-
-function loadStaff() {
-  try {
-    const savedStaff = localStorage.getItem(STAFF_STORAGE_KEY)
-    return savedStaff ? JSON.parse(savedStaff) : []
-  } catch {
-    return []
-  }
-}
-
-export default function StaffPage() {
-  const [staff, setStaff] = useState(loadStaff)
+export default function StaffPage({ staff, onStaffChange }) {
   const [name, setName] = useState('')
   const [draggedStaffId, setDraggedStaffId] = useState(null)
   const [dropTarget, setDropTarget] = useState(null)
-
-  useEffect(() => {
-    localStorage.setItem(STAFF_STORAGE_KEY, JSON.stringify(staff))
-  }, [staff])
 
   function handleAddStaff(event) {
     event.preventDefault()
@@ -28,8 +12,8 @@ export default function StaffPage() {
     const trimmedName = name.trim()
     if (!trimmedName) return
 
-    setStaff(currentStaff => [
-      ...currentStaff,
+    onStaffChange([
+      ...staff,
       { id: crypto.randomUUID(), name: trimmedName },
     ])
     setName('')
@@ -42,26 +26,22 @@ export default function StaffPage() {
       return
     }
 
-    setStaff(currentStaff => {
-      const draggedPerson = currentStaff.find(person => person.id === draggedStaffId)
-      if (!draggedPerson) return currentStaff
+    const draggedPerson = staff.find(person => person.id === draggedStaffId)
+    const reorderedStaff = staff.filter(person => person.id !== draggedStaffId)
+    const targetIndex = reorderedStaff.findIndex(person => person.id === targetStaffId)
 
-      const reorderedStaff = currentStaff.filter(person => person.id !== draggedStaffId)
-      const targetIndex = reorderedStaff.findIndex(person => person.id === targetStaffId)
-
-      if (targetIndex < 0) return currentStaff
-
+    if (draggedPerson && targetIndex >= 0) {
       const insertIndex = targetIndex + Number(insertAfter)
       reorderedStaff.splice(insertIndex, 0, draggedPerson)
-      return reorderedStaff
-    })
+      onStaffChange(reorderedStaff)
+    }
 
     setDraggedStaffId(null)
     setDropTarget(null)
   }
 
   function handleDeleteStaff(staffId) {
-    setStaff(currentStaff => currentStaff.filter(person => person.id !== staffId))
+    onStaffChange(staff.filter(person => person.id !== staffId))
   }
 
   return (
@@ -71,7 +51,7 @@ export default function StaffPage() {
           Manage staff
         </h2>
         <p className="mt-1 text-sm text-slate-600">
-          This list is saved on this device and is separate from the schedule grid.
+          Drag names to set the column order on the schedule. This list is saved in this browser.
         </p>
       </div>
 

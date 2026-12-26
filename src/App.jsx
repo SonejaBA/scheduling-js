@@ -3,8 +3,25 @@ import { CalendarDays } from 'lucide-react'
 import SchedulePage from './pages/schedule/SchedulePage.jsx'
 import StaffPage from './pages/staff/StaffPage.jsx'
 
+const STAFF_STORAGE_KEY = 'scheduling-js.staff-manager.v1'
+
+function loadStaff() {
+  try {
+    const savedStaff = localStorage.getItem(STAFF_STORAGE_KEY)
+    return savedStaff ? JSON.parse(savedStaff) : []
+  } catch {
+    return []
+  }
+}
+
 export default function App() {
   const [activePage, setActivePage] = useState('schedule')
+  const [staff, setStaff] = useState(loadStaff)
+
+  function handleStaffChange(updatedStaff) {
+    setStaff(updatedStaff)
+    localStorage.setItem(STAFF_STORAGE_KEY, JSON.stringify(updatedStaff))
+  }
 
   return (
     <main className="min-h-dvh bg-slate-50 px-4 py-6 text-slate-900 sm:px-8">
@@ -37,7 +54,11 @@ export default function App() {
           </nav>
         </header>
 
-        {activePage === 'schedule' ? <SchedulePage /> : <StaffPage />}
+        {activePage === 'schedule' ? (
+          <SchedulePage staff={staff} />
+        ) : (
+          <StaffPage staff={staff} onStaffChange={handleStaffChange} />
+        )}
       </div>
     </main>
   )
