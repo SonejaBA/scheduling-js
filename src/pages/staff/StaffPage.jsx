@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { GripVertical, UserPlus, UserRoundX } from 'lucide-react'
+import StaffNameEditor from './StaffNameEditor.jsx'
 
 export default function StaffPage({ staff, onStaffChange }) {
   const [name, setName] = useState('')
   const [draggedStaffId, setDraggedStaffId] = useState(null)
   const [dropTarget, setDropTarget] = useState(null)
+  const [editingStaffId, setEditingStaffId] = useState(null)
 
   function handleAddStaff(event) {
     event.preventDefault()
@@ -42,6 +44,12 @@ export default function StaffPage({ staff, onStaffChange }) {
 
   function handleDeleteStaff(staffId) {
     onStaffChange(staff.filter(person => person.id !== staffId))
+  }
+
+  function handleRenameStaff(staffId, updatedName) {
+    onStaffChange(staff.map(person => (
+      person.id === staffId ? { ...person, name: updatedName } : person
+    )))
   }
 
   return (
@@ -84,7 +92,7 @@ export default function StaffPage({ staff, onStaffChange }) {
           staff.map(person => (
             <li
               key={person.id}
-              draggable
+              draggable={editingStaffId !== person.id}
               onDragStart={event => {
                 event.dataTransfer.effectAllowed = 'move'
                 event.dataTransfer.setData('text/plain', person.id)
@@ -106,7 +114,7 @@ export default function StaffPage({ staff, onStaffChange }) {
                 setDraggedStaffId(null)
                 setDropTarget(null)
               }}
-              className={`flex items-center justify-between gap-4 px-4 py-3 ${
+              className={`flex items-center justify-between gap-1 px-4 py-3 ${
                 draggedStaffId === person.id ? 'opacity-40' : ''
               } ${
                 dropTarget?.staffId === person.id
@@ -116,11 +124,18 @@ export default function StaffPage({ staff, onStaffChange }) {
                   : ''
               }`}
             >
-              <span className="flex items-center font-medium">
-                <GripVertical size={16} aria-hidden="true" className="mr-2 cursor-grab text-slate-400" />
-                {person.name}
-              </span>
-              <div className="flex items-center gap-1">
+              <div className="flex min-w-0 flex-1 items-center">
+                <GripVertical size={16} aria-hidden="true" className="mr-2 shrink-0 cursor-grab text-slate-400" />
+                <StaffNameEditor
+                  person={person}
+                  isEditing={editingStaffId === person.id}
+                  onStartEditing={() => setEditingStaffId(person.id)}
+                  onStopEditing={() => setEditingStaffId(null)}
+                  onRename={updatedName => handleRenameStaff(person.id, updatedName)}
+                />
+              </div>
+
+              <div className="flex shrink-0 items-center gap-1">
                 <button
                   type="button"
                   aria-label={`Delete ${person.name}`}

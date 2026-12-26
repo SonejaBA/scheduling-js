@@ -142,6 +142,8 @@ Make sure the headcount value remains readable against every background color.
 
 I want to be able to mass add staff, delete staff, and also rearrange their ordering.
 
+Each staff member has a pencil button to edit their displayed name. Renaming preserves their unique identifier and position in the staff list, and updates their name on the schedule grid.
+
 Each staff member must have a stable unique identifier. Schedules must reference the identifier rather than the staff member's name or column position.
 
 Depending on the ordering of the staff list, the matrix columns should use the same ordering.
