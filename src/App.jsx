@@ -25,7 +25,7 @@ export default function App() {
 
   return (
     <main className="min-h-dvh bg-slate-50 px-4 py-6 text-slate-900 sm:px-8">
-      <div className="mx-auto max-w-screen-2xl">
+      <div className="mx-auto">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <h1 className="flex items-center gap-3 text-2xl font-semibold tracking-tight">
             <span className="rounded-xl bg-teal-700 p-2.5 text-white">
