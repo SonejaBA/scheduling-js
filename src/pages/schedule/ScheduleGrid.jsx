@@ -27,7 +27,7 @@ export default function ScheduleGrid({ staff, timeSlots }) {
   return (
     <div
       ref={gridContainerRef}
-      className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm"
+      className="isolate overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm"
       onMouseLeave={() => setHoveredCell(null)}
     >
       <table
@@ -37,7 +37,7 @@ export default function ScheduleGrid({ staff, timeSlots }) {
         {/* Table header */}
         <thead>
           <tr>
-            <th scope="col" className="sticky left-0 w-24 bg-slate-100 font-semibold text-slate-700">
+            <th scope="col" className="sticky left-0 z-30 w-24 bg-slate-100 font-semibold text-slate-700">
               Time
             </th>
 
@@ -72,7 +72,7 @@ export default function ScheduleGrid({ staff, timeSlots }) {
             <tr key={time} className="even:bg-slate-50/70 even:text-slate-500">
               <th
                 scope="row"
-                className={`sticky left-0 h-6 border-t border-slate-200 text-xs font-medium tabular-nums ${
+                className={`sticky left-0 z-30 h-6 border-t border-slate-200 text-xs font-medium tabular-nums ${
                   hoveredCell?.rowIndex === rowIndex ? 'bg-teal-100' : 'bg-slate-100'
                 }`}
               >

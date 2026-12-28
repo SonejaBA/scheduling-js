@@ -1,14 +1,3 @@
-export const staff = [
-  { id: 1, name: 'Maya' },
-  { id: 2, name: 'James' },
-  { id: 3, name: 'Sofia' },
-  { id: 4, name: 'Ethan' },
-  { id: 5, name: 'Olivia' },
-  { id: 6, name: 'Lucas' },
-  { id: 7, name: 'Nina' },
-  { id: 8, name: 'Kai' },
-]
-
 const SCHEDULE_START_MINUTES = 8 * 60
 const SCHEDULE_END_MINUTES = 18 * 60
 const SLOT_LENGTH_MINUTES = 30
@@ -26,7 +15,8 @@ function formatTimeSlot(minutes) {
 function createTimeSlots(startMinutes, endMinutes, slotLengthMinutes) {
   const slots = []
 
-  for (let minutes = startMinutes; minutes <= endMinutes; minutes += slotLengthMinutes) {
+  // Each row starts a slot, so closing time does not get its own row.
+  for (let minutes = startMinutes; minutes < endMinutes; minutes += slotLengthMinutes) {
     slots.push(formatTimeSlot(minutes))
   }
 

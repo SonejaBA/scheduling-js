@@ -4,6 +4,8 @@
 
 For the first iteration, the main goal is to have a scheduling matrix grid with 30-minute increments as rows and staff names as the columns.
 
+Each row labels the start of a 30-minute slot. The office closes at 6:00 PM, so the final row is 5:30 PM and covers 5:30–6:00 PM. There is no 6:00 PM row.
+
 The main logic of the website will be placing cells on the matrix to calculate how much headcount there is for each station.
 
 Examples of matrix logic are explained after the conventions.
@@ -139,6 +141,8 @@ Make sure the headcount value remains readable against every background color.
 ## Staff list logic
 
 I want to be able to mass add staff, delete staff, and also rearrange their ordering.
+
+Each staff member has a pencil button to edit their displayed name. Renaming preserves their unique identifier and position in the staff list, and updates their name on the schedule grid.
 
 Each staff member must have a stable unique identifier. Schedules must reference the identifier rather than the staff member's name or column position.
 
