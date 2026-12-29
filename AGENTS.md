@@ -71,3 +71,14 @@ Use Node.js 20.19+ on the 20.x line or 22.12+ on newer lines.
 
 - Make sure to focus on readability of code by having straightforward variable names and leaving empty lines between chunks of code. 
 - An example could be leaving a gap between two parent divs to be able to easily distinguish the two separate elements.
+
+## Project skill conventions
+
+- These project conventions take precedence over conflicting recommendations from the installed skills, within the applicable instruction hierarchy.
+- Apply React Best Practices only where compatible with the installed React version and framework. Do not introduce Next.js-specific APIs into this Vite project or upgrade dependencies just to satisfy a skill.
+- Use Web Design Guidelines for UI and accessibility reviews.
+- Use Unslop only when explicitly requested. Do not introduce unrelated redesigns during feature implementation or bug fixes.
+- Use sentence case for interface labels and headings.
+- Preserve meaningful assignment colors and the schedule grid's useful information density.
+- Preserve scheduling behavior, staff ordering, headcount rules, and saved data unless the task explicitly changes them.
+- Follow the repository's existing validation commands and test conventions.
