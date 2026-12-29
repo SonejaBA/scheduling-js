@@ -32,7 +32,7 @@ export default function ScheduleGrid({ staff, timeSlots }) {
     >
       <table
         aria-label="Staff schedule"
-        className="h-[calc(100dvh-9rem)] w-full min-w-[42rem] table-fixed border-separate border-spacing-0 text-sm sm:h-[calc(100dvh-7rem)]"
+        className="h-[calc(100dvh-12rem)] w-full min-w-[42rem] table-fixed border-separate border-spacing-0 text-sm"
       >
         {/* Table header */}
         <thead>
@@ -49,7 +49,7 @@ export default function ScheduleGrid({ staff, timeSlots }) {
                 <th
                   key={person.id}
                   scope="col"
-                  className={`group relative h-14 border-l border-slate-200 font-semibold ${isHoveredColumn ? 'bg-teal-100' : ''}`}
+                  className={`group relative h-12 border-l border-slate-200 font-semibold ${isHoveredColumn ? 'bg-teal-100' : ''}`}
                 >
                   <div className="flex items-center justify-center">
                     <span aria-label={person.name}>
@@ -72,7 +72,7 @@ export default function ScheduleGrid({ staff, timeSlots }) {
             <tr key={time} className="even:bg-slate-50/70 even:text-slate-500">
               <th
                 scope="row"
-                className={`sticky left-0 z-30 h-6 border-t border-slate-200 text-xs font-medium tabular-nums ${
+                className={`sticky left-0 z-30 h-5 border-t border-slate-200 text-xs font-medium tabular-nums ${
                   hoveredCell?.rowIndex === rowIndex ? 'bg-teal-100' : 'bg-slate-100'
                 }`}
               >
