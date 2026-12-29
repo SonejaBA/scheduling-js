@@ -5,6 +5,19 @@ import ScheduleGrid from './ScheduleGrid.jsx'
 
 export default function SchedulePage({ staff }) {
   const [selectedAssignment, setSelectedAssignment] = useState(null)
+  const [schedule, setSchedule] = useState({})
+
+  function handleCellClick(staffId, time) {
+    if (!selectedAssignment) return
+
+    setSchedule(currentSchedule => ({
+      ...currentSchedule,
+      [staffId]: {
+        ...currentSchedule[staffId],
+        [time]: selectedAssignment,
+      },
+    }))
+  }
 
   return (
     <>
@@ -18,7 +31,13 @@ export default function SchedulePage({ staff }) {
           Add staff in <strong>Manage staff</strong> to see the schedule grid.
         </p>
       ) : (
-        <ScheduleGrid staff={staff} timeSlots={timeSlots} />
+        <ScheduleGrid
+          staff={staff}
+          timeSlots={timeSlots}
+          schedule={schedule}
+          selectedAssignment={selectedAssignment}
+          onCellClick={handleCellClick}
+        />
       )}
     </>
   )

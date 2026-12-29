@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import { getAssignment, getTextColor } from './assignmentData.js'
 
-export default function ScheduleGrid({ staff, timeSlots }) {
+export default function ScheduleGrid({
+  staff,
+  timeSlots,
+  schedule,
+  selectedAssignment,
+  onCellClick,
+}) {
   const [hoveredCell, setHoveredCell] = useState(null)
   const [gridWidth, setGridWidth] = useState(0)
   const gridContainerRef = useRef(null)
@@ -82,13 +89,33 @@ export default function ScheduleGrid({ staff, timeSlots }) {
                 const isHoveredRow = hoveredCell?.rowIndex === rowIndex
                 const isHoveredColumn = hoveredCell?.staffId === person.id
                 const highlightCell = isHoveredRow || isHoveredColumn
+                const assignmentKey = schedule[person.id]?.[time]
+                const assignment = getAssignment(assignmentKey)
 
                 return (
                   <td
                     key={person.id}
                     className={`border-t border-l border-slate-200 ${highlightCell ? 'bg-teal-50' : ''}`}
                     onMouseEnter={() => setHoveredCell({ rowIndex, staffId: person.id })}
+                    style={assignment ? { backgroundColor: assignment.color } : undefined}
                   >
+                    <button
+                      type="button"
+                      disabled={!selectedAssignment}
+                      aria-label={`${person.name}, ${time}: ${assignment?.label ?? 'empty'}`}
+                      title={
+                        assignment?.label ?? (
+                          selectedAssignment
+                            ? 'Click to paint the selected assignment'
+                            : 'Choose an assignment to paint this cell'
+                        )
+                      }
+                      onClick={() => onCellClick(person.id, time)}
+                      className="block h-full min-h-5 w-full overflow-hidden border-0 bg-transparent px-0 text-xs font-medium text-ellipsis whitespace-nowrap focus-visible:outline-2 focus-visible:outline-teal-700 disabled:cursor-default"
+                      style={assignment ? { color: getTextColor(assignment.color) } : undefined}
+                    >
+                      {assignment && staffColumnWidth >= 72 ? assignment.label : ''}
+                    </button>
                   </td>
                 )
               })}

@@ -1,51 +1,18 @@
-const assignmentGroups = [
-  {
-    label: 'Lab',
-    defaultKey: 'lab',
-    assignments: [
-      { key: 'lab', label: 'Lab', color: '#D9F1ED' },
-      { key: 'lab-training', label: 'T-Lab', color: '#B6D7A8' },
-    ],
-  },
-  {
-    label: 'FC',
-    defaultKey: 'front-1',
-    assignments: [
-      { key: 'front-1', label: 'FC 1', color: '#FFC7FF' },
-      { key: 'front-2', label: 'FC 2', color: '#FF81C1' },
-      { key: 'front-3', label: 'FC 3', color: '#FF0381' },
-      { key: 'front-training', label: 'T-FC', color: '#F4CCCC' },
-    ],
-  },
-  {
-    label: 'Lobby',
-    defaultKey: 'lobby',
-    assignments: [
-      { key: 'lobby', label: 'Lobby', color: '#6E9816' },
-      { key: 'lobby-training', label: 'T-Lobby', color: '#E2FFC2' },
-    ],
-  },
-  {
-    label: 'Lunch',
-    assignments: [{ key: 'lunch', label: 'Lunch', color: '#0381FF' }],
-  },
-  {
-    label: '1061',
-    assignments: [{ key: '10-61', label: '1061', color: '#CFFFFF' }],
-  },
-  {
-    label: 'Out',
-    assignments: [{ key: 'out', label: 'Out', color: '#F0E0E0' }],
-  },
-]
-
-function getTextColor(color) {
-  return color === '#6E9816' || color === '#0381FF' || color === '#FF0381'
-    ? '#FFFFFF'
-    : '#1E293B'
-}
+import { useState } from 'react'
+import { assignmentGroups, getTextColor } from './assignmentData.js'
 
 export default function AssignmentPalette({ selectedKey, onSelect }) {
+  const [dismissedGroup, setDismissedGroup] = useState(null)
+
+  function handleSelect(event, assignmentKey, groupLabel) {
+    onSelect(assignmentKey)
+
+    if (event.detail > 0) {
+      event.currentTarget.blur()
+      setDismissedGroup(groupLabel)
+    }
+  }
+
   return (
     <section aria-label="Schedule assignments" className="mb-2 flex flex-wrap justify-end gap-2">
       {assignmentGroups.map(group => {
@@ -60,12 +27,18 @@ export default function AssignmentPalette({ selectedKey, onSelect }) {
         )
 
         return (
-          <div key={group.label} className="group relative">
+          <div
+            key={group.label}
+            className="group relative"
+            onMouseLeave={() => {
+              if (dismissedGroup === group.label) setDismissedGroup(null)
+            }}
+          >
             <button
               type="button"
               aria-label={`Select ${group.label} default: ${defaultAssignment.label}`}
               aria-pressed={isGroupSelected}
-              onClick={() => onSelect(defaultAssignment.key)}
+              onClick={event => handleSelect(event, defaultAssignment.key, group.label)}
               className={`rounded-lg border px-3 py-2 text-sm font-semibold shadow-sm transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${isGroupSelected ? 'ring-2 ring-teal-700 ring-offset-1' : ''}`}
               style={{
                 backgroundColor: defaultAssignment.color,
@@ -76,14 +49,14 @@ export default function AssignmentPalette({ selectedKey, onSelect }) {
             </button>
 
             {subAssignments.length > 0 && (
-              <div className="invisible absolute left-0 top-full z-40 min-w-full pt-1 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+              <div className={`absolute left-0 top-full z-40 min-w-full pt-1 transition ${dismissedGroup === group.label ? 'invisible pointer-events-none opacity-0' : 'invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100'}`}>
                 <div className="flex min-w-max flex-col gap-1 rounded-lg border border-slate-200 bg-white p-1.5 shadow-lg">
                   {subAssignments.map(assignment => (
                     <button
                       key={assignment.key}
                       type="button"
                       aria-pressed={selectedKey === assignment.key}
-                      onClick={() => onSelect(assignment.key)}
+                      onClick={event => handleSelect(event, assignment.key, group.label)}
                       className={`rounded-md border px-3 py-2 text-left text-sm font-medium hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-700 ${selectedKey === assignment.key ? 'ring-2 ring-teal-700 ring-offset-1' : ''}`}
                       style={{
                         backgroundColor: assignment.color,
