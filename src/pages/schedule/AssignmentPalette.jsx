@@ -19,8 +19,11 @@ export default function AssignmentPalette({ selectedKey, onSelect }) {
         const defaultAssignment = group.assignments.find(
           assignment => assignment.key === group.defaultKey,
         ) ?? group.assignments[0]
+        const activeAssignment = group.assignments.find(
+          assignment => assignment.key === selectedKey,
+        ) ?? defaultAssignment
         const subAssignments = group.assignments.filter(
-          assignment => assignment.key !== defaultAssignment.key,
+          assignment => assignment.key !== activeAssignment.key,
         )
         const isGroupSelected = group.assignments.some(
           assignment => assignment.key === selectedKey,
@@ -36,16 +39,16 @@ export default function AssignmentPalette({ selectedKey, onSelect }) {
           >
             <button
               type="button"
-              aria-label={`Select ${group.label} default: ${defaultAssignment.label}`}
+              aria-label={`Select ${activeAssignment.label}`}
               aria-pressed={isGroupSelected}
-              onClick={event => handleSelect(event, defaultAssignment.key, group.label)}
+              onClick={event => handleSelect(event, activeAssignment.key, group.label)}
               className={`rounded-lg border px-3 py-2 text-sm font-semibold shadow-sm transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${isGroupSelected ? 'ring-2 ring-teal-700 ring-offset-1' : ''}`}
               style={{
-                backgroundColor: defaultAssignment.color,
-                color: getTextColor(defaultAssignment.color),
+                backgroundColor: activeAssignment.color,
+                color: getTextColor(activeAssignment.color),
               }}
             >
-              {defaultAssignment.label}
+              {activeAssignment.label}
             </button>
 
             {subAssignments.length > 0 && (
