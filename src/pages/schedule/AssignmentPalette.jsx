@@ -3,7 +3,7 @@ const assignmentGroups = [
     label: 'Lab',
     defaultKey: 'lab',
     assignments: [
-      { key: 'lab', label: 'FA-Lab', color: '#D9F1ED' },
+      { key: 'lab', label: 'Lab', color: '#D9F1ED' },
       { key: 'lab-training', label: 'T-Lab', color: '#B6D7A8' },
     ],
   },
