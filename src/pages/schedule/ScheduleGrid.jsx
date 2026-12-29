@@ -89,7 +89,6 @@ export default function ScheduleGrid({ staff, timeSlots }) {
                     className={`border-t border-l border-slate-200 ${highlightCell ? 'bg-teal-50' : ''}`}
                     onMouseEnter={() => setHoveredCell({ rowIndex, staffId: person.id })}
                   >
-                    <input className="w-full border-none bg-transparent focus:outline-none focus:ring-2 focus:ring-teal-500" />
                   </td>
                 )
               })}
