@@ -52,6 +52,9 @@ export default function AssignmentPalette({ selectedKey, onSelect }) {
         const defaultAssignment = group.assignments.find(
           assignment => assignment.key === group.defaultKey,
         ) ?? group.assignments[0]
+        const subAssignments = group.assignments.filter(
+          assignment => assignment.key !== defaultAssignment.key,
+        )
         const isGroupSelected = group.assignments.some(
           assignment => assignment.key === selectedKey,
         )
@@ -69,13 +72,13 @@ export default function AssignmentPalette({ selectedKey, onSelect }) {
                 color: getTextColor(defaultAssignment.color),
               }}
             >
-              {group.label}
+              {defaultAssignment.label}
             </button>
 
-            {group.assignments.length > 1 && (
+            {subAssignments.length > 0 && (
               <div className="invisible absolute left-0 top-full z-40 min-w-full pt-1 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
                 <div className="flex min-w-max flex-col gap-1 rounded-lg border border-slate-200 bg-white p-1.5 shadow-lg">
-                  {group.assignments.map(assignment => (
+                  {subAssignments.map(assignment => (
                     <button
                       key={assignment.key}
                       type="button"
