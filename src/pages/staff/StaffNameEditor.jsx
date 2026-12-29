@@ -44,7 +44,7 @@ export default function StaffNameEditor({ person, isEditing, onStartEditing, onS
           ref={inputRef}
           aria-label={`New name for ${person.name}`}
           value={draftName}
-          onChange={event => setDraftName("event.target.value")}
+          onChange={event => setDraftName(event.target.value)}
           required
           className="min-w-0 flex-1 basis-32 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
         />
