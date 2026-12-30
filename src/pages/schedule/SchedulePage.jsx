@@ -5,8 +5,13 @@ import { addDays, getLocalDateString, getWeekdayName } from './dateUtils.js'
 import { timeSlots } from './gridData.js'
 import ScheduleGrid from './ScheduleGrid.jsx'
 import { getSchedule, saveSchedule } from './scheduleRepository.js'
+import { schedulesAreEqual } from './scheduleComparison.js'
 
-export default function SchedulePage({ staff }) {
+export default function SchedulePage({
+  staff,
+  getScheduleForDate = getSchedule,
+  saveScheduleForDate = saveSchedule,
+}) {
   const [selectedDate, setSelectedDate] = useState(getLocalDateString)
   const [selectedAssignment, setSelectedAssignment] = useState(null)
   const [isClearing, setIsClearing] = useState(false)
@@ -14,10 +19,11 @@ export default function SchedulePage({ staff }) {
   const [loadedDate, setLoadedDate] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
-  const [dirtyDates, setDirtyDates] = useState(() => new Set())
+  const [savedSchedulesByDate, setSavedSchedulesByDate] = useState({})
   const [saveError, setSaveError] = useState('')
   const schedule = schedulesByDate[selectedDate] ?? {}
-  const isDirty = dirtyDates.has(selectedDate)
+  const savedSchedule = savedSchedulesByDate[selectedDate] ?? {}
+  const isDirty = !schedulesAreEqual(schedule, savedSchedule)
   const weekday = getWeekdayName(selectedDate)
 
   useEffect(() => {
@@ -34,11 +40,15 @@ export default function SchedulePage({ staff }) {
 
     setIsLoading(true)
     setLoadedDate(null)
-    getSchedule(selectedDate)
+    getScheduleForDate(selectedDate)
       .then(savedSchedule => {
         if (!isCurrentDate) return
 
         setSchedulesByDate(currentSchedules => ({
+          ...currentSchedules,
+          [selectedDate]: savedSchedule,
+        }))
+        setSavedSchedulesByDate(currentSchedules => ({
           ...currentSchedules,
           [selectedDate]: savedSchedule,
         }))
@@ -55,7 +65,7 @@ export default function SchedulePage({ staff }) {
     return () => {
       isCurrentDate = false
     }
-  }, [selectedDate, schedulesByDate])
+  }, [selectedDate, schedulesByDate, getScheduleForDate])
 
   function handleAssignmentSelect(assignmentKey) {
     setSelectedAssignment(assignmentKey)
@@ -69,7 +79,6 @@ export default function SchedulePage({ staff }) {
   function handleCellPaint(staffId, time) {
     if (!selectedAssignment) return
 
-    setDirtyDates(currentDates => new Set(currentDates).add(selectedDate))
     setSaveError('')
     setSchedulesByDate(currentSchedules => ({
       ...currentSchedules,
@@ -86,19 +95,19 @@ export default function SchedulePage({ staff }) {
   function handleCellClear(staffId, time) {
     if (!schedule[staffId]?.[time]) return
 
-    setDirtyDates(currentDates => new Set(currentDates).add(selectedDate))
     setSaveError('')
     setSchedulesByDate(currentSchedules => {
       const currentSchedule = currentSchedules[selectedDate] ?? {}
       const updatedStaffSchedule = { ...currentSchedule[staffId] }
       delete updatedStaffSchedule[time]
 
+      const updatedSchedule = { ...currentSchedule }
+      if (Object.keys(updatedStaffSchedule).length === 0) delete updatedSchedule[staffId]
+      else updatedSchedule[staffId] = updatedStaffSchedule
+
       return {
         ...currentSchedules,
-        [selectedDate]: {
-          ...currentSchedule,
-          [staffId]: updatedStaffSchedule,
-        },
+        [selectedDate]: updatedSchedule,
       }
     })
   }
@@ -120,16 +129,11 @@ export default function SchedulePage({ staff }) {
     setSaveError('')
 
     try {
-      await saveSchedule(dateBeingSaved, scheduleBeingSaved)
-      setDirtyDates(currentDates => {
-        if (JSON.stringify(schedulesByDate[dateBeingSaved] ?? {}) !== JSON.stringify(scheduleBeingSaved)) {
-          return currentDates
-        }
-
-        const updatedDates = new Set(currentDates)
-        updatedDates.delete(dateBeingSaved)
-        return updatedDates
-      })
+      await saveScheduleForDate(dateBeingSaved, scheduleBeingSaved)
+      setSavedSchedulesByDate(currentSchedules => ({
+        ...currentSchedules,
+        [dateBeingSaved]: scheduleBeingSaved,
+      }))
     } catch (error) {
       setSaveError(`Could not save this schedule: ${error.message}`)
     } finally {

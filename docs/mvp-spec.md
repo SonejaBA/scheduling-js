@@ -80,7 +80,7 @@ Each date will hold a unique matrix grid schedule for each staff member.
 
 Whenever the web app is opened, the date should be focused on the current date. Make it easy to traverse dates by having a calendar picker and move +1 day and move -1 day options.
 
-Schedules are loaded from the `schedule_days` table for the selected date. Editing cells changes the in-memory schedule only. Show a bottom-right **Save changes** button and write the selected date's schedule to Supabase only when the user clicks it. Show an unsaved-changes state while the selected date has edits, disable saving while a save is in progress or when there are no edits, and show an error if loading or saving fails.
+Schedules are loaded from the `schedule_days` table for the selected date. Editing cells changes the in-memory schedule only. Show a bottom-right **Save changes** button and write the selected date's schedule to Supabase only when the user clicks it. Show an unsaved-changes state only when the current schedule differs from the last loaded or saved schedule; if edits are reverted, saving is disabled again. Disable saving while a save is in progress or when there are no edits, and show an error if loading or saving fails.
 
 ## Digest logic
 

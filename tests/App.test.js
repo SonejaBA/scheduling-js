@@ -13,6 +13,8 @@ after(() => vite.close())
 
 const { default: App } = await vite.ssrLoadModule('/src/App.jsx')
 const { default: SchedulePage } = await vite.ssrLoadModule('/src/pages/schedule/SchedulePage.jsx')
+const { default: ScheduleGrid } = await vite.ssrLoadModule('/src/pages/schedule/ScheduleGrid.jsx')
+const { timeSlots } = await vite.ssrLoadModule('/src/pages/schedule/gridData.js')
 
 function renderSchedule(staff) {
   return renderToStaticMarkup(createElement(SchedulePage, { staff }))
@@ -26,20 +28,30 @@ test('the app shell shows navigation and a loading state before staff loads', ()
   assert.match(html, /Loading staff/)
 })
 
-test('the schedule keeps staff columns in the supplied order', () => {
-  const html = renderSchedule([
-    { id: 'b', name: 'Zoe' },
-    { id: 'a', name: 'Alex' },
-  ])
+test('the grid keeps staff columns in the supplied order', () => {
+  const html = renderToStaticMarkup(createElement(ScheduleGrid, {
+    staff: [
+      { id: 'b', name: 'Zoe' },
+      { id: 'a', name: 'Alex' },
+    ],
+    timeSlots,
+    schedule: {},
+    selectedAssignment: null,
+    isClearing: false,
+    onCellPaint() {},
+    onCellClear() {},
+    onClearStrokeStart() {},
+    onClearStrokeEnd() {},
+  }))
   const headers = html.match(/<thead>.*?<\/thead>/s)[0]
 
   assert.match(headers, /Zoe.*Alex/)
   assert.equal(headers.match(/scope="col"/g).length, 3) // Time plus two people
 })
 
-test('an empty staff list shows instructions instead of sample columns', () => {
+test('schedule page shows a loading state while its date loads', () => {
   const html = renderSchedule([])
 
-  assert.match(html, /Add staff in/)
+  assert.match(html, /Loading schedule/)
   assert.doesNotMatch(html, /<table/)
 })

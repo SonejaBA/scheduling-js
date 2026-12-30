@@ -35,12 +35,26 @@ const { render, screen, cleanup, fireEvent } = await import('@testing-library/re
 const userEvent = (await import('@testing-library/user-event')).default
 const { getLocalDateString, addDays } = await import('../../../src/pages/schedule/dateUtils.js')
 
+const loadEmptySchedule = async () => ({})
+const saveScheduleWithoutNetwork = async () => {}
+
 // Use Vite to load the React component without starting the development server.
 const vite = await createServer({
   server: { middlewareMode: true, hmr: false, watch: null },
   optimizeDeps: { noDiscovery: true },
 })
 const { default: SchedulePage } = await vite.ssrLoadModule('/src/pages/schedule/SchedulePage.jsx')
+
+async function renderSchedulePage(staff, options = {}) {
+  render(createElement(SchedulePage, {
+    staff,
+    getScheduleForDate: loadEmptySchedule,
+    saveScheduleForDate: saveScheduleWithoutNetwork,
+    ...options,
+  }))
+
+  await screen.findByRole('table', { name: 'Staff schedule' })
+}
 
 afterEach(() => {
   cleanup()
@@ -55,9 +69,7 @@ after(async () => {
 test('clicking a schedule cell paints the selected assignment', async () => {
   const user = userEvent.setup()
 
-  render(createElement(SchedulePage, {
-    staff: [{ id: 'alice-id', name: 'Alice' }],
-  }))
+  await renderSchedulePage([{ id: 'alice-id', name: 'Alice' }])
 
   await user.click(screen.getByRole('button', { name: 'Select Lab' }))
 
@@ -75,9 +87,7 @@ test('clicking a schedule cell paints the selected assignment', async () => {
 test('dragging across schedule cells paints the selected assignment', async () => {
   const user = userEvent.setup()
 
-  render(createElement(SchedulePage, {
-    staff: [{ id: 'alice-id', name: 'Alice' }, ]
-  }))
+  await renderSchedulePage([{ id: 'alice-id', name: 'Alice' }])
 
   await user.click(screen.getByRole('button', { name: 'Select Lunch' }))
 
@@ -104,13 +114,11 @@ test('dragging across schedule cells paints the selected assignment', async () =
 test('diagonal dragging paints the cells along its path', async () => {
   const user = userEvent.setup()
 
-  render(createElement(SchedulePage, {
-    staff: [
-      { id: 'alice-id', name: 'Alice' },
-      { id: 'bea-id', name: 'Bea' },
-      { id: 'cara-id', name: 'Cara' },
-    ],
-  }))
+  await renderSchedulePage([
+    { id: 'alice-id', name: 'Alice' },
+    { id: 'bea-id', name: 'Bea' },
+    { id: 'cara-id', name: 'Cara' },
+  ])
 
   await user.click(screen.getByRole('button', { name: 'Select Lunch' }))
 
@@ -135,9 +143,7 @@ test('diagonal dragging paints the cells along its path', async () => {
 test('double-clicking a painted cell clears it', async () => {
   const user = userEvent.setup()
 
-  render(createElement(SchedulePage, {
-    staff: [{ id: 'alice-id', name: 'Alice' }],
-  }))
+  await renderSchedulePage([{ id: 'alice-id', name: 'Alice' }])
 
   await user.click(screen.getByRole('button', { name: 'Select Lab' }))
   await user.click(screen.getByRole('button', {
@@ -154,12 +160,28 @@ test('double-clicking a painted cell clears it', async () => {
   assert.ok(screen.getByRole('button', { name: 'Alice, 8:00 AM: empty' }))
 })
 
+test('save changes becomes disabled after edits return to the saved schedule', async () => {
+  const user = userEvent.setup()
+
+  await renderSchedulePage([{ id: 'alice-id', name: 'Alice' }])
+  const saveButton = screen.getByRole('button', { name: 'Save changes' })
+  assert.equal(saveButton.disabled, true)
+
+  await user.click(screen.getByRole('button', { name: 'Select Lab' }))
+  await user.click(screen.getByRole('button', { name: 'Alice, 8:00 AM: empty' }))
+  assert.equal(saveButton.disabled, false)
+
+  await new Promise(resolve => setTimeout(resolve, 501))
+  await user.dblClick(screen.getByRole('button', { name: 'Alice, 8:00 AM: Lab' }))
+
+  assert.ok(screen.getByRole('button', { name: 'Alice, 8:00 AM: empty' }))
+  assert.equal(saveButton.disabled, true)
+})
+
 test('date arrows move one day and the date picker accepts a selected date', async () => {
   const user = userEvent.setup()
 
-  render(createElement(SchedulePage, {
-    staff: [{ id: 'alice-id', name: 'Alice' }],
-  }))
+  await renderSchedulePage([{ id: 'alice-id', name: 'Alice' }])
 
   const datePicker = screen.getByLabelText('Schedule date')
   const today = getLocalDateString()
@@ -167,27 +189,30 @@ test('date arrows move one day and the date picker accepts a selected date', asy
 
   await user.click(screen.getByRole('button', { name: 'Next day' }))
   assert.equal(datePicker.value, addDays(today, 1))
+  await screen.findByRole('table', { name: 'Staff schedule' })
 
   await user.click(screen.getByRole('button', { name: 'Previous day' }))
   assert.equal(datePicker.value, today)
+  await screen.findByRole('table', { name: 'Staff schedule' })
 
   fireEvent.change(datePicker, { target: { value: '2026-05-04' } })
   assert.equal(datePicker.value, '2026-05-04')
   assert.ok(screen.getByText('Monday'))
+  await screen.findByRole('table', { name: 'Staff schedule' })
 
   fireEvent.change(datePicker, { target: { value: '2026-05-09' } })
   assert.ok(screen.getByText('Saturday'))
+  await screen.findByRole('table', { name: 'Staff schedule' })
 })
 
 test('assignments stay separate when switching between dates', async () => {
   const user = userEvent.setup()
 
-  render(createElement(SchedulePage, {
-    staff: [{ id: 'alice-id', name: 'Alice' }],
-  }))
+  await renderSchedulePage([{ id: 'alice-id', name: 'Alice' }])
 
   const datePicker = screen.getByLabelText('Schedule date')
   fireEvent.change(datePicker, { target: { value: '2026-05-04' } })
+  await screen.findByRole('table', { name: 'Staff schedule' })
 
   await user.click(screen.getByRole('button', { name: 'Select Lab' }))
   await user.click(screen.getByRole('button', {
@@ -195,8 +220,10 @@ test('assignments stay separate when switching between dates', async () => {
   }))
 
   fireEvent.change(datePicker, { target: { value: '2026-05-05' } })
+  await screen.findByRole('table', { name: 'Staff schedule' })
   assert.ok(screen.getByRole('button', { name: 'Alice, 8:00 AM: empty' }))
 
   fireEvent.change(datePicker, { target: { value: '2026-05-04' } })
+  await screen.findByRole('button', { name: 'Alice, 8:00 AM: Lab' })
   assert.ok(screen.getByRole('button', { name: 'Alice, 8:00 AM: Lab' }))
 })
