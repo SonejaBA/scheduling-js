@@ -1,5 +1,5 @@
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
-import { formatDateLabel } from './dateUtils.js'
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { formatDateLabel } from "./dateUtils.js";
 
 export default function ScheduleDatePicker({
   date,
@@ -17,12 +17,16 @@ export default function ScheduleDatePicker({
       >
         <ChevronLeft size={18} aria-hidden="true" />
       </button>
-      <span className="col-start-2 row-start-1 text-center text-sm font-medium text-slate-800">
-        {formatDateLabel(date)}
-      </span>
-      <span className="col-start-2 row-start-2 text-center text-xs font-medium text-slate-600">
-        {weekday}
-      </span>
+
+      <div className="col-start-2 row-start-1 flex flex-col items-center justify-center">
+        <span className="text-center text-sm font-medium text-slate-800 -mb-1">
+          {formatDateLabel(date)}
+        </span>
+        <span className="text-center text-xs font-medium text-slate-600">
+          {weekday}
+        </span>
+      </div>
+      
       <div className="relative col-start-3 row-start-1">
         <label
           htmlFor="schedule-date"
@@ -37,7 +41,7 @@ export default function ScheduleDatePicker({
           type="date"
           aria-label="Schedule date"
           value={date}
-          onChange={event => onDateChange(event.target.value)}
+          onChange={(event) => onDateChange(event.target.value)}
           className="absolute inset-0 h-full w-full cursor-pointer opacity-0 focus-visible:outline-2 focus-visible:outline-teal-700"
         />
       </div>
@@ -50,5 +54,5 @@ export default function ScheduleDatePicker({
         <ChevronRight size={18} aria-hidden="true" />
       </button>
     </div>
-  )
+  );
 }
