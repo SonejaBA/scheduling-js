@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   addDays,
+  formatDateLabel,
   getLocalDateString,
   getWeekdayName,
 } from '../../../src/pages/schedule/dateUtils.js'
@@ -22,4 +23,8 @@ test('adding days handles month, year, and leap-day boundaries', () => {
 test('weekday name matches the selected calendar date', () => {
   assert.equal(getWeekdayName('2026-05-04'), 'Monday')
   assert.equal(getWeekdayName('2026-05-09'), 'Saturday')
+})
+
+test('date label uses the month/day/year display format', () => {
+  assert.equal(formatDateLabel('2026-12-30'), '12/30/2026')
 })

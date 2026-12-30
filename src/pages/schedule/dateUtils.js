@@ -27,3 +27,9 @@ export function getWeekdayName(dateString) {
 
   return new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(date)
 }
+
+export function formatDateLabel(dateString) {
+  const [year, month, day] = dateString.split('-')
+
+  return `${month}/${day}/${year}`
+}
