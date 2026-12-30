@@ -80,7 +80,7 @@ export default function StaffPage({
         </button>
       </form>
 
-      <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+      <ul className="glass-surface divide-y divide-slate-200 rounded-xl">
         {staff.length === 0 ? (
           <li className="px-4 py-6 text-center text-sm text-slate-500">
             No staff added yet.

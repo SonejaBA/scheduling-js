@@ -85,8 +85,8 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-dvh bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
+    <div className="app-background min-h-dvh text-slate-900">
+      <header className="glass-surface sticky top-0 z-50">
         <div className="mx-auto flex min-h-18 flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
           <h1 className="flex items-center gap-3 text-2xl font-semibold tracking-tight">
             <span className="rounded-xl bg-teal-700 p-2.5 text-white">
@@ -95,7 +95,7 @@ export default function App() {
             Staff schedule
           </h1>
 
-          <nav aria-label="Main pages" className="flex items-center gap-2">
+          <nav aria-label="Main pages" className="glass-surface flex items-center gap-1 rounded-xl p-1">
             <button
               type="button"
               aria-current={activePage === 'schedule' ? 'page' : undefined}

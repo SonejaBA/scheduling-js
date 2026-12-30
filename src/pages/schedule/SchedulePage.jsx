@@ -188,7 +188,7 @@ export default function SchedulePage({
       )}
 
       <div className="mt-4 flex justify-end">
-        <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+        <div className="glass-surface flex items-center gap-3 rounded-xl p-1">
           {isDirty && !isSaving && !saveError && (
             <span className="px-1 text-xs text-slate-600">Unsaved changes</span>
           )}
