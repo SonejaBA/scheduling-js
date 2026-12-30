@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { getAssignment, getTextColor } from './assignmentData.js'
+import {
+  getAssignment,
+  getHeadcountColors,
+  getStationHeadcount,
+  getTextColor,
+} from './assignmentData.js'
+
+const trackedStations = ['Lab', 'FC', 'Lobby']
 
 export default function ScheduleGrid({
   staff,
@@ -20,8 +27,14 @@ export default function ScheduleGrid({
   const lastMouseDownCellRef = useRef(null)
   const gridContainerRef = useRef(null)
   const timeColumnWidth = 96
+  const stationColumnWidth = 64
+  const tableWidth = Math.max(
+    gridWidth,
+    672,
+    timeColumnWidth + stationColumnWidth * trackedStations.length + staff.length * 72,
+  )
   const staffColumnWidth = staff.length
-    ? (gridWidth - timeColumnWidth) / staff.length
+    ? (tableWidth - timeColumnWidth - stationColumnWidth * trackedStations.length) / staff.length
     : 0
   const showStaffNames = staffColumnWidth >= 88
 
@@ -108,7 +121,8 @@ export default function ScheduleGrid({
     >
       <table
         aria-label="Staff schedule"
-        className="h-[calc(100dvh-13.5rem)] w-full min-w-[42rem] table-fixed border-separate border-spacing-0 text-sm"
+        className="h-[calc(100dvh-13.5rem)] w-full table-fixed border-separate border-spacing-0 text-sm"
+        style={{ minWidth: `${tableWidth}px` }}
       >
         {/* Table header */}
         <thead>
@@ -140,6 +154,16 @@ export default function ScheduleGrid({
                 </th>
               )
             })}
+
+            {trackedStations.map(station => (
+              <th
+                key={station}
+                scope="col"
+                className="w-16 border-l border-slate-200 bg-slate-100 px-1 text-center text-xs font-semibold text-slate-700"
+              >
+                {station}
+              </th>
+            ))}
           </tr>
         </thead>
         
@@ -227,6 +251,24 @@ export default function ScheduleGrid({
                     >
                       {assignment && staffColumnWidth >= 72 ? assignment.label : ''}
                     </button>
+                  </td>
+                )
+              })}
+
+              {trackedStations.map(station => {
+                const count = getStationHeadcount(schedule, time, station)
+                const colors = getHeadcountColors(count)
+
+                return (
+                  <td
+                    key={station}
+                    aria-label={`${station} headcount`}
+                    className="border-t border-l border-slate-200 text-center"
+                    style={{ backgroundColor: colors.backgroundColor, color: colors.color }}
+                  >
+                    <span className="text-xs font-semibold tabular-nums" title={`${station}: ${count}`}>
+                      {count}
+                    </span>
                   </td>
                 )
               })}
