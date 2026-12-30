@@ -101,10 +101,8 @@ export default function ScheduleGrid({
   return (
     <div
       ref={gridContainerRef}
-      className={`isolate overflow-x-auto rounded-xl border bg-white ${
-        isClearing
-          ? 'border-red-500 shadow-[inset_0_0_14px_rgba(239,68,68,0.16)]'
-          : 'border-slate-200 shadow-sm'
+      className={`relative isolate overflow-x-auto rounded-xl border bg-white shadow-sm ${
+        isClearing ? 'border-red-500' : 'border-slate-200'
       }`}
       onMouseLeave={() => setHoveredCell(null)}
     >
@@ -236,6 +234,13 @@ export default function ScheduleGrid({
           ))}
         </tbody>
       </table>
+
+      {isClearing && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-40 rounded-xl shadow-[inset_0_0_24px_rgba(239,68,68,0.3),inset_0_0_8px_rgba(239,68,68,0.45)]"
+        />
+      )}
     </div>
   )
 }
