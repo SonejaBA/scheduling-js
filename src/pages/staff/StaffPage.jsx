@@ -2,23 +2,26 @@ import { useState } from 'react'
 import { GripVertical, UserPlus, UserRoundX } from 'lucide-react'
 import StaffNameEditor from './StaffNameEditor.jsx'
 
-export default function StaffPage({ staff, onStaffChange }) {
+export default function StaffPage({
+  staff,
+  onAddStaff,
+  onDeleteStaff,
+  onRenameStaff,
+  onReorderStaff,
+}) {
   const [name, setName] = useState('')
   const [draggedStaffId, setDraggedStaffId] = useState(null)
   const [dropTarget, setDropTarget] = useState(null)
   const [editingStaffId, setEditingStaffId] = useState(null)
 
-  function handleAddStaff(event) {
+  async function handleAddStaff(event) {
     event.preventDefault()
 
     const trimmedName = name.trim()
     if (!trimmedName) return
 
-    onStaffChange([
-      ...staff,
-      { id: crypto.randomUUID(), name: trimmedName },
-    ])
-    setName('')
+    const wasAdded = await onAddStaff(trimmedName)
+    if (wasAdded) setName('')
   }
 
   function handleDrop(targetStaffId, insertAfter) {
@@ -35,7 +38,7 @@ export default function StaffPage({ staff, onStaffChange }) {
     if (draggedPerson && targetIndex >= 0) {
       const insertIndex = targetIndex + Number(insertAfter)
       reorderedStaff.splice(insertIndex, 0, draggedPerson)
-      onStaffChange(reorderedStaff)
+      onReorderStaff(reorderedStaff)
     }
 
     setDraggedStaffId(null)
@@ -43,13 +46,7 @@ export default function StaffPage({ staff, onStaffChange }) {
   }
 
   function handleDeleteStaff(staffId) {
-    onStaffChange(staff.filter(person => person.id !== staffId))
-  }
-
-  function handleRenameStaff(staffId, updatedName) {
-    onStaffChange(staff.map(person => (
-      person.id === staffId ? { ...person, name: updatedName } : person
-    )))
+    onDeleteStaff(staffId)
   }
 
   return (
@@ -59,7 +56,7 @@ export default function StaffPage({ staff, onStaffChange }) {
           Manage staff
         </h2>
         <p className="mt-1 text-sm text-slate-600">
-          Drag names to set the column order on the schedule. This list is saved in this browser.
+          Drag names to set the column order on the schedule. Staff data is shared through Supabase.
         </p>
       </div>
 
@@ -131,7 +128,7 @@ export default function StaffPage({ staff, onStaffChange }) {
                   isEditing={editingStaffId === person.id}
                   onStartEditing={() => setEditingStaffId(person.id)}
                   onStopEditing={() => setEditingStaffId(null)}
-                  onRename={updatedName => handleRenameStaff(person.id, updatedName)}
+                  onRename={updatedName => onRenameStaff(person.id, updatedName)}
                 />
               </div>
 
