@@ -20,3 +20,10 @@ export function addDays(dateString, numberOfDays) {
     padNumber(date.getUTCDate()),
   ].join('-')
 }
+
+export function getWeekdayName(dateString) {
+  const [year, month, day] = dateString.split('-').map(Number)
+  const date = new Date(year, month - 1, day, 12)
+
+  return new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(date)
+}

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import AssignmentPalette from './AssignmentPalette.jsx'
 import ScheduleDatePicker from './ScheduleDatePicker.jsx'
-import { addDays, getLocalDateString } from './dateUtils.js'
+import { addDays, getLocalDateString, getWeekdayName } from './dateUtils.js'
 import { timeSlots } from './gridData.js'
 import ScheduleGrid from './ScheduleGrid.jsx'
 
@@ -11,6 +11,7 @@ export default function SchedulePage({ staff }) {
   const [isClearing, setIsClearing] = useState(false)
   const [schedulesByDate, setSchedulesByDate] = useState({})
   const schedule = schedulesByDate[selectedDate] ?? {}
+  const weekday = getWeekdayName(selectedDate)
 
   function handleAssignmentSelect(assignmentKey) {
     setSelectedAssignment(assignmentKey)
@@ -64,9 +65,10 @@ export default function SchedulePage({ staff }) {
 
   return (
     <>
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-2 flex flex-wrap items-start justify-between gap-1">
         <ScheduleDatePicker
           date={selectedDate}
+          weekday={weekday}
           onDateChange={setSelectedDate}
           onMoveDate={handleMoveDate}
         />

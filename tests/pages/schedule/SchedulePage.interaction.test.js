@@ -173,6 +173,10 @@ test('date arrows move one day and the date picker accepts a selected date', asy
 
   fireEvent.change(datePicker, { target: { value: '2026-05-04' } })
   assert.equal(datePicker.value, '2026-05-04')
+  assert.ok(screen.getByText('Monday'))
+
+  fireEvent.change(datePicker, { target: { value: '2026-05-09' } })
+  assert.ok(screen.getByText('Saturday'))
 })
 
 test('assignments stay separate when switching between dates', async () => {
