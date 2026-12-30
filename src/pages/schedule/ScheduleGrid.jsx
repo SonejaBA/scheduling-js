@@ -25,7 +25,7 @@ function ScheduleFrame({ gridContainerRef, isClearing, onMouseLeave, children })
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 z-40 w-2 bg-linear-to-l from-slate-900/20 to-transparent"
+        className="pointer-events-none absolute inset-y-0 z-40 w-1.5 bg-linear-to-l from-slate-900/20 to-transparent"
         style={{ right: headcountWidth }}
       />
 
@@ -57,7 +57,7 @@ export default function ScheduleGrid({
   const lastPaintCellRef = useRef(null)
   const lastMouseDownCellRef = useRef(null)
   const gridContainerRef = useRef(null)
-  const timeColumnWidth = 96
+  const timeColumnWidth = 72
   const tableWidth = Math.max(
     gridWidth,
     672,
@@ -155,7 +155,7 @@ export default function ScheduleGrid({
         {/* Table header */}
         <thead>
           <tr>
-            <th scope="col" className="sticky left-0 z-30 w-24 bg-slate-100 font-semibold text-slate-700">
+            <th scope="col" className="sticky left-0 z-30 w-[4.5rem] bg-slate-100 font-semibold text-slate-700">
               Time
             </th>
 
@@ -204,7 +204,7 @@ export default function ScheduleGrid({
             <tr key={time} className="even:bg-slate-50/70 even:text-slate-500">
               <th
                 scope="row"
-                className={`sticky left-0 z-30 h-5 border-t border-slate-200 text-xs font-medium tabular-nums ${
+                className={`sticky left-0 z-30 h-5 w-[4.5rem] border-t border-slate-200 text-xs font-medium tabular-nums ${
                   hoveredCell?.rowIndex === rowIndex ? 'bg-teal-100' : 'bg-slate-100'
                 }`}
               >
