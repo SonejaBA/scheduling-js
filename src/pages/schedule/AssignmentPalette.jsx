@@ -14,7 +14,10 @@ export default function AssignmentPalette({ selectedKey, isClearing, onSelect })
   }
 
   return (
-    <section aria-label="Schedule assignments" className="flex flex-wrap justify-end gap-2">
+    <section
+      aria-label="Schedule assignments"
+      className="flex flex-wrap justify-end gap-2 rounded-xl border border-slate-200 bg-white p-1"
+    >
       {isClearing && (
         <span
           role="status"
@@ -52,7 +55,7 @@ export default function AssignmentPalette({ selectedKey, isClearing, onSelect })
               aria-label={`Select ${activeAssignment.label}`}
               aria-pressed={isGroupSelected}
               onClick={event => handleSelect(event, activeAssignment.key, group.label)}
-              className={`rounded-lg border px-3 py-2 text-sm font-semibold shadow-sm transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${isGroupSelected ? 'ring-2 ring-teal-700 ring-offset-1' : ''}`}
+              className={`rounded-lg border-0 px-3 py-2 text-sm font-semibold shadow-sm transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${isGroupSelected ? 'ring-2 ring-teal-700 ring-offset-1' : ''}`}
               style={{
                 backgroundColor: activeAssignment.color,
                 color: getTextColor(activeAssignment.color),
@@ -70,7 +73,7 @@ export default function AssignmentPalette({ selectedKey, isClearing, onSelect })
                       type="button"
                       aria-pressed={selectedKey === assignment.key}
                       onClick={event => handleSelect(event, assignment.key, group.label)}
-                      className={`rounded-sm border px-3 py-2 text-left text-sm font-medium hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-700 ${selectedKey === assignment.key ? 'ring-2 ring-teal-700 ring-offset-1' : ''}`}
+                      className={`rounded-sm border-0 px-3 py-2 text-left text-sm font-medium hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-700 ${selectedKey === assignment.key ? 'ring-2 ring-teal-700 ring-offset-1' : ''}`}
                       style={{
                         backgroundColor: assignment.color,
                         color: getTextColor(assignment.color),
