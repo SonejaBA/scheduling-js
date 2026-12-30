@@ -66,11 +66,11 @@ But for Lab, FC, and Lobby, as I hover over the statuses, there should be a drop
 - FC: FC1, FC2, FC3, FC Training
 - Lobby: Lobby, Lobby Training
 
-When holding right click, the pointer should be able to clear the cells hovered over. Additionally, when Ctrl-Z is pressed, the most recently changed cell should be reverted back to the original status it had prior to the change.
+When double-clicking a staff cell, start a clear stroke. While the second click is held, dragging across cells should clear each cell the pointer moves over. Additionally, when Ctrl-Z is pressed, the most recently changed cell should be reverted back to the original status it had prior to the change.
 
 Ctrl-Z must undo only one cell at a time, even when the cells were changed during a drag. Each additional Ctrl-Z press should revert one additional cell, in reverse order of modification.
 
-Suppress the browser context menu on staff cells, and preserve normal text undo in inputs. Make sure that both left click drags and right click drags can go across the columns.
+Preserve normal text undo in inputs. Make sure that left-click paint drags and double-click clear drags can go across the columns.
 
 ## Date logic
 
@@ -79,6 +79,8 @@ Right by the status palette, there should be a date picker.
 Each date will hold a unique matrix grid schedule for each staff member.
 
 Whenever the web app is opened, the date should be focused on the current date. Make it easy to traverse dates by having a calendar picker and move +1 day and move -1 day options.
+
+Schedules are loaded from the `schedule_days` table for the selected date. Editing cells changes the in-memory schedule only. Show a bottom-right **Save changes** button and write the selected date's schedule to Supabase only when the user clicks it. Show an unsaved-changes state only when the current schedule differs from the last loaded or saved schedule; if edits are reverted, saving is disabled again. Disable saving while a save is in progress or when there are no edits, and show an error if loading or saving fails.
 
 ## Digest logic
 

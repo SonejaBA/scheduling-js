@@ -1,26 +1,87 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CalendarDays } from 'lucide-react'
 import SchedulePage from './pages/schedule/SchedulePage.jsx'
 import StaffPage from './pages/staff/StaffPage.jsx'
-
-const STAFF_STORAGE_KEY = 'scheduling-js.staff-manager.v1'
-
-function loadStaff() {
-  try {
-    const savedStaff = localStorage.getItem(STAFF_STORAGE_KEY)
-    return savedStaff ? JSON.parse(savedStaff) : []
-  } catch {
-    return []
-  }
-}
+import {
+  addStaff,
+  deleteStaff,
+  getStaff,
+  renameStaff,
+  saveStaffOrder,
+} from './pages/staff/staffRepository.js'
 
 export default function App() {
   const [activePage, setActivePage] = useState('schedule')
-  const [staff, setStaff] = useState(loadStaff)
+  const [staff, setStaff] = useState([])
+  const [isLoadingStaff, setIsLoadingStaff] = useState(true)
+  const [staffError, setStaffError] = useState('')
 
-  function handleStaffChange(updatedStaff) {
-    setStaff(updatedStaff)
-    localStorage.setItem(STAFF_STORAGE_KEY, JSON.stringify(updatedStaff))
+  useEffect(() => {
+    let isMounted = true
+
+    getStaff()
+      .then(loadedStaff => {
+        if (isMounted) setStaff(loadedStaff)
+      })
+      .catch(error => {
+        if (isMounted) setStaffError(error.message)
+      })
+      .finally(() => {
+        if (isMounted) setIsLoadingStaff(false)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  async function handleAddStaff(name) {
+    try {
+      const nextSortOrder = staff.length
+        ? Math.max(...staff.map(person => person.sort_order)) + 1
+        : 0
+      const newStaffMember = await addStaff(name, nextSortOrder)
+      setStaff(currentStaff => [...currentStaff, newStaffMember])
+      setStaffError('')
+      return true
+    } catch (error) {
+      setStaffError(error.message)
+      return false
+    }
+  }
+
+  async function handleRenameStaff(staffId, name) {
+    try {
+      const updatedStaffMember = await renameStaff(staffId, name)
+      setStaff(currentStaff => currentStaff.map(person => (
+        person.id === staffId ? updatedStaffMember : person
+      )))
+      setStaffError('')
+      return true
+    } catch (error) {
+      setStaffError(error.message)
+      return false
+    }
+  }
+
+  async function handleDeleteStaff(staffId) {
+    try {
+      await deleteStaff(staffId)
+      setStaff(currentStaff => currentStaff.filter(person => person.id !== staffId))
+      setStaffError('')
+    } catch (error) {
+      setStaffError(error.message)
+    }
+  }
+
+  async function handleReorderStaff(updatedStaff) {
+    try {
+      await saveStaffOrder(updatedStaff)
+      setStaff(updatedStaff.map((person, sortOrder) => ({ ...person, sort_order: sortOrder })))
+      setStaffError('')
+    } catch (error) {
+      setStaffError(error.message)
+    }
   }
 
   return (
@@ -54,10 +115,24 @@ export default function App() {
           </nav>
         </header>
 
-        {activePage === 'schedule' ? (
+        {staffError && (
+          <p role="alert" className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            Could not load or save staff: {staffError}
+          </p>
+        )}
+
+        {isLoadingStaff ? (
+          <p role="status" className="text-sm text-slate-600">Loading staff…</p>
+        ) : activePage === 'schedule' ? (
           <SchedulePage staff={staff} />
         ) : (
-          <StaffPage staff={staff} onStaffChange={handleStaffChange} />
+          <StaffPage
+            staff={staff}
+            onAddStaff={handleAddStaff}
+            onDeleteStaff={handleDeleteStaff}
+            onRenameStaff={handleRenameStaff}
+            onReorderStaff={handleReorderStaff}
+          />
         )}
       </div>
     </main>

@@ -12,42 +12,46 @@ const vite = await createServer({
 after(() => vite.close())
 
 const { default: App } = await vite.ssrLoadModule('/src/App.jsx')
+const { default: SchedulePage } = await vite.ssrLoadModule('/src/pages/schedule/SchedulePage.jsx')
+const { default: ScheduleGrid } = await vite.ssrLoadModule('/src/pages/schedule/ScheduleGrid.jsx')
+const { timeSlots } = await vite.ssrLoadModule('/src/pages/schedule/gridData.js')
 
-function renderSchedule(context, staff) {
-  const originalStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
-  const storage = new Map([['scheduling-js.staff-manager.v1', JSON.stringify(staff)]])
-
-  Object.defineProperty(globalThis, 'localStorage', {
-    configurable: true,
-    value: { getItem: key => storage.get(key) },
-  })
-  context.after(() => {
-    if (originalStorage) {
-      Object.defineProperty(globalThis, 'localStorage', originalStorage)
-    } else {
-      delete globalThis.localStorage
-    }
-  })
-
-  return renderToStaticMarkup(createElement(App))
+function renderSchedule(staff) {
+  return renderToStaticMarkup(createElement(SchedulePage, { staff }))
 }
 
-test('the schedule starts with the saved staff count and column order', context => {
-  const html = renderSchedule(context, [
-    { id: 'b', name: 'Zoe' },
-    { id: 'a', name: 'Alex' },
-  ])
+test('the app shell shows navigation and a loading state before staff loads', () => {
+  const html = renderToStaticMarkup(createElement(App))
+
+  assert.match(html, /Staff schedule/)
+  assert.match(html, /Manage staff/)
+  assert.match(html, /Loading staff/)
+})
+
+test('the grid keeps staff columns in the supplied order', () => {
+  const html = renderToStaticMarkup(createElement(ScheduleGrid, {
+    staff: [
+      { id: 'b', name: 'Zoe' },
+      { id: 'a', name: 'Alex' },
+    ],
+    timeSlots,
+    schedule: {},
+    selectedAssignment: null,
+    isClearing: false,
+    onCellPaint() {},
+    onCellClear() {},
+    onClearStrokeStart() {},
+    onClearStrokeEnd() {},
+  }))
   const headers = html.match(/<thead>.*?<\/thead>/s)[0]
 
-  assert.match(html, /2 staff/)
   assert.match(headers, /Zoe.*Alex/)
   assert.equal(headers.match(/scope="col"/g).length, 3) // Time plus two people
 })
 
-test('an empty staff list shows instructions instead of sample columns', context => {
-  const html = renderSchedule(context, [])
+test('schedule page shows a loading state while its date loads', () => {
+  const html = renderSchedule([])
 
-  assert.match(html, /0 staff/)
-  assert.match(html, /Add staff in/)
+  assert.match(html, /Loading schedule/)
   assert.doesNotMatch(html, /<table/)
 })

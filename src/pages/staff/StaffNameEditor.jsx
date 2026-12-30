@@ -18,14 +18,14 @@ export default function StaffNameEditor({ person, isEditing, onStartEditing, onS
     requestAnimationFrame(() => editButtonRef.current?.focus())
   }
 
-  function handleSave(event) {
+  async function handleSave(event) {
     event.preventDefault()
 
     const trimmedName = draftName.trim()
     if (!trimmedName) return
 
-    onRename(trimmedName)
-    closeEditor()
+    const wasRenamed = await onRename(trimmedName)
+    if (wasRenamed) closeEditor()
   }
 
   if (isEditing) {

@@ -14,7 +14,7 @@ export default function AssignmentPalette({ selectedKey, isClearing, onSelect })
   }
 
   return (
-    <section aria-label="Schedule assignments" className="mb-2 flex flex-wrap justify-end gap-2">
+    <section aria-label="Schedule assignments" className="flex flex-wrap justify-end gap-2">
       {isClearing && (
         <span
           role="status"
