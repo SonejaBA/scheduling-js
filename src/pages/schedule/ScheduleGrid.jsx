@@ -6,10 +6,12 @@ export default function ScheduleGrid({
   timeSlots,
   schedule,
   selectedAssignment,
-  onCellClick,
+  onCellPaint,
 }) {
   const [hoveredCell, setHoveredCell] = useState(null)
   const [gridWidth, setGridWidth] = useState(0)
+  const isPaintingRef = useRef(false)
+  const lastPaintCellRef = useRef(null)
   const gridContainerRef = useRef(null)
   const timeColumnWidth = 96
   const staffColumnWidth = staff.length
@@ -30,6 +32,52 @@ export default function ScheduleGrid({
 
     return () => resizeObserver.disconnect()
   }, [])
+
+  useEffect(() => {
+    function stopPainting() {
+      isPaintingRef.current = false
+      lastPaintCellRef.current = null
+    }
+
+    window.addEventListener('pointerup', stopPainting)
+    window.addEventListener('pointercancel', stopPainting)
+
+    return () => {
+      window.removeEventListener('pointerup', stopPainting)
+      window.removeEventListener('pointercancel', stopPainting)
+    }
+  }, [])
+
+  function paintPathToCell(targetRowIndex, targetColumnIndex) {
+    if (!isPaintingRef.current) return
+
+    const previousCell = lastPaintCellRef.current
+
+    if (!previousCell) {
+      const person = staff[targetColumnIndex]
+      const time = timeSlots[targetRowIndex]
+
+      if (person && time) onCellPaint(person.id, time)
+      lastPaintCellRef.current = { rowIndex: targetRowIndex, columnIndex: targetColumnIndex }
+      return
+    }
+
+    const rowDistance = targetRowIndex - previousCell.rowIndex
+    const columnDistance = targetColumnIndex - previousCell.columnIndex
+    const stepCount = Math.max(Math.abs(rowDistance), Math.abs(columnDistance))
+
+    for (let step = 1; step <= stepCount; step += 1) {
+      const progress = step / stepCount
+      const rowIndex = Math.round(previousCell.rowIndex + rowDistance * progress)
+      const columnIndex = Math.round(previousCell.columnIndex + columnDistance * progress)
+      const person = staff[columnIndex]
+      const time = timeSlots[rowIndex]
+
+      if (person && time) onCellPaint(person.id, time)
+    }
+
+    lastPaintCellRef.current = { rowIndex: targetRowIndex, columnIndex: targetColumnIndex }
+  }
 
   return (
     <div
@@ -85,7 +133,7 @@ export default function ScheduleGrid({
               >
                 {time}
               </th>
-              {staff.map(person => {
+              {staff.map((person, staffIndex) => {
                 const isHoveredRow = hoveredCell?.rowIndex === rowIndex
                 const isHoveredColumn = hoveredCell?.staffId === person.id
                 const highlightCell = isHoveredRow || isHoveredColumn
@@ -110,9 +158,23 @@ export default function ScheduleGrid({
                             : 'Choose an assignment to paint this cell'
                         )
                       }
-                      onClick={() => onCellClick(person.id, time)}
                       className="block h-full min-h-5 w-full overflow-hidden border-0 bg-transparent px-0 text-xs font-medium text-ellipsis whitespace-nowrap focus-visible:outline-2 focus-visible:outline-teal-700 disabled:cursor-default"
                       style={assignment ? { color: getTextColor(assignment.color) } : undefined}
+                      onPointerDown={event => {
+                        if (event.button !== 0) return
+
+                        event.preventDefault()
+                        isPaintingRef.current = true
+                        lastPaintCellRef.current = { rowIndex, columnIndex: staffIndex }
+                        onCellPaint(person.id, time)
+                      }}
+                      onPointerEnter={() => paintPathToCell(rowIndex, staffIndex)}
+                      onClick={event => {
+                        if (event.detail === 0) {
+                          onCellPaint(person.id, time)
+                        }
+                      }}
+                      onDragStart={event => event.preventDefault()}
                     >
                       {assignment && staffColumnWidth >= 72 ? assignment.label : ''}
                     </button>

@@ -7,7 +7,7 @@ export default function SchedulePage({ staff }) {
   const [selectedAssignment, setSelectedAssignment] = useState(null)
   const [schedule, setSchedule] = useState({})
 
-  function handleCellClick(staffId, time) {
+  function handleCellPaint(staffId, time) {
     if (!selectedAssignment) return
 
     setSchedule(currentSchedule => ({
@@ -36,7 +36,7 @@ export default function SchedulePage({ staff }) {
           timeSlots={timeSlots}
           schedule={schedule}
           selectedAssignment={selectedAssignment}
-          onCellClick={handleCellClick}
+          onCellPaint={handleCellPaint}
         />
       )}
     </>
