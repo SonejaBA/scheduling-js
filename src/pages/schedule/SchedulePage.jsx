@@ -1,17 +1,61 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import AssignmentPalette from './AssignmentPalette.jsx'
 import ScheduleDatePicker from './ScheduleDatePicker.jsx'
 import { addDays, getLocalDateString, getWeekdayName } from './dateUtils.js'
 import { timeSlots } from './gridData.js'
 import ScheduleGrid from './ScheduleGrid.jsx'
+import { getSchedule, saveSchedule } from './scheduleRepository.js'
 
 export default function SchedulePage({ staff }) {
   const [selectedDate, setSelectedDate] = useState(getLocalDateString)
   const [selectedAssignment, setSelectedAssignment] = useState(null)
   const [isClearing, setIsClearing] = useState(false)
   const [schedulesByDate, setSchedulesByDate] = useState({})
+  const [loadedDate, setLoadedDate] = useState(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [isSaving, setIsSaving] = useState(false)
+  const [dirtyDates, setDirtyDates] = useState(() => new Set())
+  const [saveError, setSaveError] = useState('')
   const schedule = schedulesByDate[selectedDate] ?? {}
+  const isDirty = dirtyDates.has(selectedDate)
   const weekday = getWeekdayName(selectedDate)
+
+  useEffect(() => {
+    let isCurrentDate = true
+    setSaveError('')
+
+    if (Object.hasOwn(schedulesByDate, selectedDate)) {
+      setLoadedDate(selectedDate)
+      setIsLoading(false)
+      return () => {
+        isCurrentDate = false
+      }
+    }
+
+    setIsLoading(true)
+    setLoadedDate(null)
+    getSchedule(selectedDate)
+      .then(savedSchedule => {
+        if (!isCurrentDate) return
+
+        setSchedulesByDate(currentSchedules => ({
+          ...currentSchedules,
+          [selectedDate]: savedSchedule,
+        }))
+        setLoadedDate(selectedDate)
+      })
+      .catch(error => {
+        if (!isCurrentDate) return
+        setSaveError(`Could not load this schedule: ${error.message}`)
+      })
+      .finally(() => {
+        if (isCurrentDate) setIsLoading(false)
+      })
+
+    return () => {
+      isCurrentDate = false
+    }
+  }, [selectedDate, schedulesByDate])
 
   function handleAssignmentSelect(assignmentKey) {
     setSelectedAssignment(assignmentKey)
@@ -25,6 +69,8 @@ export default function SchedulePage({ staff }) {
   function handleCellPaint(staffId, time) {
     if (!selectedAssignment) return
 
+    setDirtyDates(currentDates => new Set(currentDates).add(selectedDate))
+    setSaveError('')
     setSchedulesByDate(currentSchedules => ({
       ...currentSchedules,
       [selectedDate]: {
@@ -38,10 +84,12 @@ export default function SchedulePage({ staff }) {
   }
 
   function handleCellClear(staffId, time) {
+    if (!schedule[staffId]?.[time]) return
+
+    setDirtyDates(currentDates => new Set(currentDates).add(selectedDate))
+    setSaveError('')
     setSchedulesByDate(currentSchedules => {
       const currentSchedule = currentSchedules[selectedDate] ?? {}
-      if (!currentSchedule[staffId]?.[time]) return currentSchedules
-
       const updatedStaffSchedule = { ...currentSchedule[staffId] }
       delete updatedStaffSchedule[time]
 
@@ -63,6 +111,32 @@ export default function SchedulePage({ staff }) {
     setIsClearing(true)
   }
 
+  async function handleSaveChanges() {
+    if (!isDirty || isSaving) return
+
+    const dateBeingSaved = selectedDate
+    const scheduleBeingSaved = schedulesByDate[dateBeingSaved] ?? {}
+    setIsSaving(true)
+    setSaveError('')
+
+    try {
+      await saveSchedule(dateBeingSaved, scheduleBeingSaved)
+      setDirtyDates(currentDates => {
+        if (JSON.stringify(schedulesByDate[dateBeingSaved] ?? {}) !== JSON.stringify(scheduleBeingSaved)) {
+          return currentDates
+        }
+
+        const updatedDates = new Set(currentDates)
+        updatedDates.delete(dateBeingSaved)
+        return updatedDates
+      })
+    } catch (error) {
+      setSaveError(`Could not save this schedule: ${error.message}`)
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
   return (
     <>
       <div className="mb-2 flex flex-wrap items-start justify-between gap-1">
@@ -80,23 +154,49 @@ export default function SchedulePage({ staff }) {
         />
       </div>
 
-      {staff.length === 0 ? (
+      {saveError && (
+        <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+          {saveError}
+        </p>
+      )}
+
+      {isLoading || loadedDate !== selectedDate ? (
+        <p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600" role="status">
+          {isLoading ? 'Loading schedule…' : 'Schedule unavailable until it can be loaded.'}
+        </p>
+      ) : staff.length === 0 ? (
         <p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">
           Add staff in <strong>Manage staff</strong> to see the schedule grid.
         </p>
       ) : (
-        <ScheduleGrid
-          staff={staff}
-          timeSlots={timeSlots}
-          schedule={schedule}
-          selectedAssignment={selectedAssignment}
-          isClearing={isClearing}
-          onCellPaint={handleCellPaint}
-          onCellClear={handleCellClear}
-          onClearStrokeStart={handleClearStrokeStart}
-          onClearStrokeEnd={handleClearStrokeEnd}
-        />
+        <div aria-busy={isSaving} className={isSaving ? 'pointer-events-none opacity-70' : ''}>
+          <ScheduleGrid
+            staff={staff}
+            timeSlots={timeSlots}
+            schedule={schedule}
+            selectedAssignment={selectedAssignment}
+            isClearing={isClearing}
+            onCellPaint={handleCellPaint}
+            onCellClear={handleCellClear}
+            onClearStrokeStart={handleClearStrokeStart}
+            onClearStrokeEnd={handleClearStrokeEnd}
+          />
+        </div>
       )}
+
+      <div className="sticky bottom-4 z-20 ml-auto mt-4 flex w-fit items-center gap-3 rounded-xl border border-slate-200 bg-white/95 p-2 shadow-lg backdrop-blur">
+        {isDirty && !isSaving && !saveError && (
+          <span className="px-1 text-xs text-slate-600">Unsaved changes</span>
+        )}
+        <button
+          type="button"
+          onClick={handleSaveChanges}
+          disabled={!isDirty || isSaving || isLoading || loadedDate !== selectedDate}
+          className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300"
+        >
+          {isSaving ? 'Saving…' : 'Save changes'}
+        </button>
+      </div>
     </>
   )
 }
