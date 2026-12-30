@@ -170,7 +170,7 @@ export default function ScheduleGrid({
                   >
                     <button
                       type="button"
-                      disabled={!selectedAssignment && !isClearing}
+                      tabIndex={!selectedAssignment && !isClearing ? -1 : undefined}
                       aria-label={`${person.name}, ${time}: ${assignment?.label ?? 'empty'}`}
                       title={
                         assignment?.label ?? (isClearing
@@ -179,7 +179,7 @@ export default function ScheduleGrid({
                             ? 'Click to paint the selected assignment'
                             : 'Choose an assignment to paint this cell')
                       }
-                      className="block h-full min-h-5 w-full select-none overflow-hidden border-0 bg-transparent px-0 text-xs font-medium text-ellipsis whitespace-nowrap focus-visible:outline-2 focus-visible:outline-teal-700 disabled:cursor-default"
+                      className="block h-full min-h-5 w-full select-none overflow-hidden border-0 bg-transparent px-0 text-xs font-medium text-ellipsis whitespace-nowrap focus-visible:outline-2 focus-visible:outline-teal-700"
                       style={assignment ? { color: getTextColor(assignment.color) } : undefined}
                       onPointerDown={event => {
                         if (event.button !== 0) return
