@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { assignmentGroups, getTextColor } from './assignmentData.js'
 
-export default function AssignmentPalette({ selectedKey, onSelect }) {
+export default function AssignmentPalette({ selectedKey, isClearing, onSelect }) {
   const [dismissedGroup, setDismissedGroup] = useState(null)
 
   function handleSelect(event, assignmentKey, groupLabel) {
@@ -15,6 +15,16 @@ export default function AssignmentPalette({ selectedKey, onSelect }) {
 
   return (
     <section aria-label="Schedule assignments" className="mb-2 flex flex-wrap justify-end gap-2">
+      {isClearing && (
+        <span
+          role="status"
+          title="Drag over cells to clear them. Select a station to paint again."
+          className="self-center rounded-lg bg-rose-100 px-3 py-2 text-sm font-semibold text-rose-800"
+        >
+          Clear mode
+        </span>
+      )}
+
       {assignmentGroups.map(group => {
         const defaultAssignment = group.assignments.find(
           assignment => assignment.key === group.defaultKey,

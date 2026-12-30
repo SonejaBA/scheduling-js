@@ -5,7 +5,13 @@ import ScheduleGrid from './ScheduleGrid.jsx'
 
 export default function SchedulePage({ staff }) {
   const [selectedAssignment, setSelectedAssignment] = useState(null)
+  const [isClearing, setIsClearing] = useState(false)
   const [schedule, setSchedule] = useState({})
+
+  function handleAssignmentSelect(assignmentKey) {
+    setSelectedAssignment(assignmentKey)
+    setIsClearing(false)
+  }
 
   function handleCellPaint(staffId, time) {
     if (!selectedAssignment) return
@@ -19,11 +25,34 @@ export default function SchedulePage({ staff }) {
     }))
   }
 
+  function handleCellClear(staffId, time) {
+    setSchedule(currentSchedule => {
+      if (!currentSchedule[staffId]?.[time]) return currentSchedule
+
+      const updatedStaffSchedule = { ...currentSchedule[staffId] }
+      delete updatedStaffSchedule[time]
+
+      return {
+        ...currentSchedule,
+        [staffId]: updatedStaffSchedule,
+      }
+    })
+  }
+
+  function handleClearStrokeEnd() {
+    setIsClearing(false)
+  }
+
+  function handleClearStrokeStart() {
+    setIsClearing(true)
+  }
+
   return (
     <>
       <AssignmentPalette
-        selectedKey={selectedAssignment}
-        onSelect={setSelectedAssignment}
+        selectedKey={isClearing ? null : selectedAssignment}
+        isClearing={isClearing}
+        onSelect={handleAssignmentSelect}
       />
 
       {staff.length === 0 ? (
@@ -36,7 +65,11 @@ export default function SchedulePage({ staff }) {
           timeSlots={timeSlots}
           schedule={schedule}
           selectedAssignment={selectedAssignment}
+          isClearing={isClearing}
           onCellPaint={handleCellPaint}
+          onCellClear={handleCellClear}
+          onClearStrokeStart={handleClearStrokeStart}
+          onClearStrokeEnd={handleClearStrokeEnd}
         />
       )}
     </>
