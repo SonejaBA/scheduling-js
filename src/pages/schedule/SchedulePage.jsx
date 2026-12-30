@@ -184,18 +184,20 @@ export default function SchedulePage({ staff }) {
         </div>
       )}
 
-      <div className="sticky bottom-4 z-20 ml-auto mt-4 flex w-fit items-center gap-3 rounded-xl border border-slate-200 bg-white/95 p-2 shadow-lg backdrop-blur">
-        {isDirty && !isSaving && !saveError && (
-          <span className="px-1 text-xs text-slate-600">Unsaved changes</span>
-        )}
-        <button
-          type="button"
-          onClick={handleSaveChanges}
-          disabled={!isDirty || isSaving || isLoading || loadedDate !== selectedDate}
-          className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300"
-        >
-          {isSaving ? 'Saving…' : 'Save changes'}
-        </button>
+      <div className="mt-4 flex justify-end">
+        <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-2 shadow-sm">
+          {isDirty && !isSaving && !saveError && (
+            <span className="px-1 text-xs text-slate-600">Unsaved changes</span>
+          )}
+          <button
+            type="button"
+            onClick={handleSaveChanges}
+            disabled={!isDirty || isSaving || isLoading || loadedDate !== selectedDate}
+            className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300"
+          >
+            {isSaving ? 'Saving…' : 'Save changes'}
+          </button>
+        </div>
       </div>
     </>
   )
