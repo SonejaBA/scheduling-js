@@ -285,7 +285,8 @@ export default function ScheduleGrid({
       {isClearing && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-40 rounded-xl shadow-[inset_0_0_24px_rgba(239,68,68,0.3),inset_0_0_8px_rgba(239,68,68,0.45)]"
+          className="pointer-events-none absolute left-0 top-0 z-40 rounded-xl shadow-[inset_0_0_24px_rgba(239,68,68,0.3),inset_0_0_8px_rgba(239,68,68,0.45)]"
+          style={{ width: `${tableWidth}px`, height: '100%' }}
         />
       )}
     </div>
