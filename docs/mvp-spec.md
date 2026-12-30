@@ -21,7 +21,7 @@ There will be 3 main stations, FC, Lab, and Lobby, with three other statuses, Lu
 | FC 2 | front-2 | FC 2 | #FF81C1 |
 | FC 3 | front-3 | FC 3 | #FF0381 |
 | FC Training | front-training | T-FC | #F4CCCC |
-| Lab | lab | FA-Lab | #D9F1ED |
+| Lab | lab | Lab | #D9F1ED |
 | Lab Training | lab-training | T-Lab | #B6D7A8 |
 | Lobby | lobby | Lobby | #6E9816 |
 | Lobby Training | lobby-training | T-Lobby | #E2FFC2 |

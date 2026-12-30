@@ -1,8 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
+import { getAssignment, getTextColor } from './assignmentData.js'
 
-export default function ScheduleGrid({ staff, timeSlots }) {
+export default function ScheduleGrid({
+  staff,
+  timeSlots,
+  schedule,
+  selectedAssignment,
+  isClearing,
+  onCellPaint,
+  onCellClear,
+  onClearStrokeStart,
+  onClearStrokeEnd,
+}) {
   const [hoveredCell, setHoveredCell] = useState(null)
   const [gridWidth, setGridWidth] = useState(0)
+  const isPaintingRef = useRef(false)
+  const paintModeRef = useRef('paint')
+  const lastPaintCellRef = useRef(null)
+  const lastMouseDownCellRef = useRef(null)
   const gridContainerRef = useRef(null)
   const timeColumnWidth = 96
   const staffColumnWidth = staff.length
@@ -24,6 +39,65 @@ export default function ScheduleGrid({ staff, timeSlots }) {
     return () => resizeObserver.disconnect()
   }, [])
 
+  useEffect(() => {
+    function stopPainting() {
+      const wasClearing = paintModeRef.current === 'clear'
+      isPaintingRef.current = false
+      paintModeRef.current = 'paint'
+      lastPaintCellRef.current = null
+
+      if (wasClearing) {
+        lastMouseDownCellRef.current = null
+        onClearStrokeEnd()
+      }
+    }
+
+    window.addEventListener('pointerup', stopPainting)
+    window.addEventListener('pointercancel', stopPainting)
+
+    return () => {
+      window.removeEventListener('pointerup', stopPainting)
+      window.removeEventListener('pointercancel', stopPainting)
+    }
+  }, [])
+
+  function paintPathToCell(targetRowIndex, targetColumnIndex) {
+    if (!isPaintingRef.current) return
+
+    const previousCell = lastPaintCellRef.current
+
+    if (!previousCell) {
+      const person = staff[targetColumnIndex]
+      const time = timeSlots[targetRowIndex]
+
+      if (person && time) {
+        if (paintModeRef.current === 'clear') onCellClear(person.id, time)
+        else onCellPaint(person.id, time)
+      }
+      lastPaintCellRef.current = { rowIndex: targetRowIndex, columnIndex: targetColumnIndex }
+      return
+    }
+
+    const rowDistance = targetRowIndex - previousCell.rowIndex
+    const columnDistance = targetColumnIndex - previousCell.columnIndex
+    const stepCount = Math.max(Math.abs(rowDistance), Math.abs(columnDistance))
+
+    for (let step = 1; step <= stepCount; step += 1) {
+      const progress = step / stepCount
+      const rowIndex = Math.round(previousCell.rowIndex + rowDistance * progress)
+      const columnIndex = Math.round(previousCell.columnIndex + columnDistance * progress)
+      const person = staff[columnIndex]
+      const time = timeSlots[rowIndex]
+
+      if (person && time) {
+        if (paintModeRef.current === 'clear') onCellClear(person.id, time)
+        else onCellPaint(person.id, time)
+      }
+    }
+
+    lastPaintCellRef.current = { rowIndex: targetRowIndex, columnIndex: targetColumnIndex }
+  }
+
   return (
     <div
       ref={gridContainerRef}
@@ -32,7 +106,7 @@ export default function ScheduleGrid({ staff, timeSlots }) {
     >
       <table
         aria-label="Staff schedule"
-        className="h-[calc(100dvh-9rem)] w-full min-w-[42rem] table-fixed border-separate border-spacing-0 text-sm sm:h-[calc(100dvh-7rem)]"
+        className="h-[calc(100dvh-12rem)] w-full min-w-[42rem] table-fixed border-separate border-spacing-0 text-sm"
       >
         {/* Table header */}
         <thead>
@@ -49,7 +123,7 @@ export default function ScheduleGrid({ staff, timeSlots }) {
                 <th
                   key={person.id}
                   scope="col"
-                  className={`group relative h-14 border-l border-slate-200 font-semibold ${isHoveredColumn ? 'bg-teal-100' : ''}`}
+                  className={`group relative h-12 border-l border-slate-200 font-semibold ${isHoveredColumn ? 'bg-teal-100' : ''}`}
                 >
                   <div className="flex items-center justify-center">
                     <span aria-label={person.name}>
@@ -72,24 +146,85 @@ export default function ScheduleGrid({ staff, timeSlots }) {
             <tr key={time} className="even:bg-slate-50/70 even:text-slate-500">
               <th
                 scope="row"
-                className={`sticky left-0 z-30 h-6 border-t border-slate-200 text-xs font-medium tabular-nums ${
+                className={`sticky left-0 z-30 h-5 border-t border-slate-200 text-xs font-medium tabular-nums ${
                   hoveredCell?.rowIndex === rowIndex ? 'bg-teal-100' : 'bg-slate-100'
                 }`}
               >
                 {time}
               </th>
-              {staff.map(person => {
+              {staff.map((person, staffIndex) => {
                 const isHoveredRow = hoveredCell?.rowIndex === rowIndex
                 const isHoveredColumn = hoveredCell?.staffId === person.id
                 const highlightCell = isHoveredRow || isHoveredColumn
+                const assignmentKey = schedule[person.id]?.[time]
+                const assignment = getAssignment(assignmentKey)
 
                 return (
                   <td
                     key={person.id}
                     className={`border-t border-l border-slate-200 ${highlightCell ? 'bg-teal-50' : ''}`}
                     onMouseEnter={() => setHoveredCell({ rowIndex, staffId: person.id })}
+                    style={assignment ? { backgroundColor: assignment.color } : undefined}
                   >
-                    <input className="w-full border-none bg-transparent focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                    <button
+                      type="button"
+                      disabled={!selectedAssignment && !isClearing}
+                      aria-label={`${person.name}, ${time}: ${assignment?.label ?? 'empty'}`}
+                      title={
+                        assignment?.label ?? (isClearing
+                          ? 'Click or drag to clear this cell'
+                          : selectedAssignment
+                            ? 'Click to paint the selected assignment'
+                            : 'Choose an assignment to paint this cell')
+                      }
+                      className="block h-full min-h-5 w-full select-none overflow-hidden border-0 bg-transparent px-0 text-xs font-medium text-ellipsis whitespace-nowrap focus-visible:outline-2 focus-visible:outline-teal-700 disabled:cursor-default"
+                      style={assignment ? { color: getTextColor(assignment.color) } : undefined}
+                      onPointerDown={event => {
+                        if (event.button !== 0) return
+
+                        isPaintingRef.current = true
+                        lastPaintCellRef.current = { rowIndex, columnIndex: staffIndex }
+
+                        if (isClearing) {
+                          paintModeRef.current = 'clear'
+                          onCellClear(person.id, time)
+                        } else {
+                          paintModeRef.current = 'paint'
+                          onCellPaint(person.id, time)
+                        }
+                      }}
+                      onPointerEnter={() => paintPathToCell(rowIndex, staffIndex)}
+                      onMouseDown={event => {
+                        const previousCell = lastMouseDownCellRef.current
+                        const isSameCell = previousCell?.rowIndex === rowIndex
+                          && previousCell?.columnIndex === staffIndex
+                        const isSecondPressOnSameCell = isSameCell
+                          && (event.detail >= 2 || event.timeStamp - previousCell.timeStamp <= 500)
+
+                        lastMouseDownCellRef.current = {
+                          rowIndex,
+                          columnIndex: staffIndex,
+                          timeStamp: event.timeStamp,
+                        }
+
+                        if (isSecondPressOnSameCell) {
+                          paintModeRef.current = 'clear'
+                          onClearStrokeStart()
+                          onCellClear(person.id, time)
+                        }
+                      }}
+                      onClick={event => {
+                        if (event.detail === 0 && isClearing) {
+                          onCellClear(person.id, time)
+                          onClearStrokeEnd()
+                        } else if (event.detail === 0) {
+                          onCellPaint(person.id, time)
+                        }
+                      }}
+                      onDragStart={event => event.preventDefault()}
+                    >
+                      {assignment && staffColumnWidth >= 72 ? assignment.label : ''}
+                    </button>
                   </td>
                 )
               })}
