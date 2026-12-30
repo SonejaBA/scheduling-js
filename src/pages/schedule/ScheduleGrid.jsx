@@ -155,11 +155,12 @@ export default function ScheduleGrid({
               )
             })}
 
-            {trackedStations.map(station => (
+            {trackedStations.map((station, stationIndex) => (
               <th
                 key={station}
                 scope="col"
-                className="w-16 border-l border-slate-200 bg-slate-100 px-1 text-center text-xs font-semibold text-slate-700"
+                className="sticky z-30 w-16 border-l border-slate-200 bg-slate-100 px-1 text-center text-xs font-semibold text-slate-700"
+                style={{ right: `${(trackedStations.length - stationIndex - 1) * stationColumnWidth}px` }}
               >
                 {station}
               </th>
@@ -255,7 +256,7 @@ export default function ScheduleGrid({
                 )
               })}
 
-              {trackedStations.map(station => {
+              {trackedStations.map((station, stationIndex) => {
                 const count = getStationHeadcount(schedule, time, station)
                 const colors = getHeadcountColors(count)
 
@@ -263,8 +264,12 @@ export default function ScheduleGrid({
                   <td
                     key={station}
                     aria-label={`${station} headcount`}
-                    className="border-t border-l border-slate-200 text-center"
-                    style={{ backgroundColor: colors.backgroundColor, color: colors.color }}
+                    className="sticky z-10 border-t border-l border-slate-200 text-center"
+                    style={{
+                      right: `${(trackedStations.length - stationIndex - 1) * stationColumnWidth}px`,
+                      backgroundColor: colors.backgroundColor,
+                      color: colors.color,
+                    }}
                   >
                     <span className="text-xs font-semibold tabular-nums" title={`${station}: ${count}`}>
                       {count}
