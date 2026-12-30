@@ -64,6 +64,11 @@ after(async () => {
   cleanup()
   await vite.close()
   dom.window.close()
+
+  // Vite and JSDOM are closed, but the test runtime leaves a referenced MessagePort behind.
+  for (const handle of process._getActiveHandles()) {
+    if (handle.constructor.name === 'MessagePort') handle.close()
+  }
 })
 
 test('clicking a schedule cell paints the selected assignment', async () => {
