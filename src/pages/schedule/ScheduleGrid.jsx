@@ -101,7 +101,11 @@ export default function ScheduleGrid({
   return (
     <div
       ref={gridContainerRef}
-      className="isolate overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm"
+      className={`isolate overflow-x-auto rounded-xl border bg-white ${
+        isClearing
+          ? 'border-red-500 shadow-[inset_0_0_14px_rgba(239,68,68,0.16)]'
+          : 'border-slate-200 shadow-sm'
+      }`}
       onMouseLeave={() => setHoveredCell(null)}
     >
       <table

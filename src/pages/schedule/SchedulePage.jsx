@@ -153,7 +153,6 @@ export default function SchedulePage({
 
         <AssignmentPalette
           selectedKey={isClearing ? null : selectedAssignment}
-          isClearing={isClearing}
           onSelect={handleAssignmentSelect}
         />
       </div>
