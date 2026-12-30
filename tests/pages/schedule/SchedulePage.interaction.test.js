@@ -31,8 +31,9 @@ globalThis.ResizeObserver = class {
   disconnect() {}
 }
 
-const { render, screen, cleanup } = await import('@testing-library/react')
+const { render, screen, cleanup, fireEvent } = await import('@testing-library/react')
 const userEvent = (await import('@testing-library/user-event')).default
+const { getLocalDateString, addDays } = await import('../../../src/pages/schedule/dateUtils.js')
 
 // Use Vite to load the React component without starting the development server.
 const vite = await createServer({
@@ -151,4 +152,47 @@ test('double-clicking a painted cell clears it', async () => {
   }))
 
   assert.ok(screen.getByRole('button', { name: 'Alice, 8:00 AM: empty' }))
+})
+
+test('date arrows move one day and the date picker accepts a selected date', async () => {
+  const user = userEvent.setup()
+
+  render(createElement(SchedulePage, {
+    staff: [{ id: 'alice-id', name: 'Alice' }],
+  }))
+
+  const datePicker = screen.getByLabelText('Schedule date')
+  const today = getLocalDateString()
+  assert.equal(datePicker.value, today)
+
+  await user.click(screen.getByRole('button', { name: 'Next day' }))
+  assert.equal(datePicker.value, addDays(today, 1))
+
+  await user.click(screen.getByRole('button', { name: 'Previous day' }))
+  assert.equal(datePicker.value, today)
+
+  fireEvent.change(datePicker, { target: { value: '2026-05-04' } })
+  assert.equal(datePicker.value, '2026-05-04')
+})
+
+test('assignments stay separate when switching between dates', async () => {
+  const user = userEvent.setup()
+
+  render(createElement(SchedulePage, {
+    staff: [{ id: 'alice-id', name: 'Alice' }],
+  }))
+
+  const datePicker = screen.getByLabelText('Schedule date')
+  fireEvent.change(datePicker, { target: { value: '2026-05-04' } })
+
+  await user.click(screen.getByRole('button', { name: 'Select Lab' }))
+  await user.click(screen.getByRole('button', {
+    name: 'Alice, 8:00 AM: empty',
+  }))
+
+  fireEvent.change(datePicker, { target: { value: '2026-05-05' } })
+  assert.ok(screen.getByRole('button', { name: 'Alice, 8:00 AM: empty' }))
+
+  fireEvent.change(datePicker, { target: { value: '2026-05-04' } })
+  assert.ok(screen.getByRole('button', { name: 'Alice, 8:00 AM: Lab' }))
 })
