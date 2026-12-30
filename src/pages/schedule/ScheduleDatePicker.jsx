@@ -8,7 +8,7 @@ export default function ScheduleDatePicker({
   onMoveDate,
 }) {
   return (
-    <div className="inline-grid shrink-0 grid-cols-[auto_auto_auto_auto] grid-rows-[auto_auto] items-center gap-x-1 rounded-lg border border-slate-200 bg-white p-1">
+    <div className="inline-grid shrink-0 grid-cols-[auto_auto_auto_auto] grid-rows-[auto_auto] items-center gap-x-1 rounded-xl border border-slate-200 bg-white p-1">
       <button
         type="button"
         aria-label="Previous day"
