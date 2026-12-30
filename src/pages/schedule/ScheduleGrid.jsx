@@ -106,7 +106,7 @@ export default function ScheduleGrid({
     >
       <table
         aria-label="Staff schedule"
-        className="h-[calc(100dvh-12rem)] w-full min-w-[42rem] table-fixed border-separate border-spacing-0 text-sm"
+        className="h-[calc(100dvh-13.5rem)] w-full min-w-[42rem] table-fixed border-separate border-spacing-0 text-sm"
       >
         {/* Table header */}
         <thead>

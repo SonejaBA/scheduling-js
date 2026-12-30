@@ -13,7 +13,7 @@ export default function ScheduleDatePicker({
         type="button"
         aria-label="Previous day"
         onClick={() => onMoveDate(-1)}
-        className="col-start-1 row-start-1 rounded-md p-2 text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-700"
+        className="col-start-1 row-start-1 rounded p-2 text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-700"
       >
         <ChevronLeft size={18} aria-hidden="true" />
       </button>
@@ -30,7 +30,7 @@ export default function ScheduleDatePicker({
       <div className="relative col-start-3 row-start-1">
         <label
           htmlFor="schedule-date"
-          className="flex cursor-pointer rounded-md p-2 text-slate-600 hover:bg-slate-100"
+          className="flex cursor-pointer rounded p-2 text-slate-600 hover:bg-slate-100"
         >
           <CalendarDays size={18} aria-hidden="true" />
           <span className="sr-only">Schedule date</span>
@@ -49,7 +49,7 @@ export default function ScheduleDatePicker({
         type="button"
         aria-label="Next day"
         onClick={() => onMoveDate(1)}
-        className="col-start-4 row-start-1 rounded-md p-2 text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-700"
+        className="col-start-4 row-start-1 rounded p-2 text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-700"
       >
         <ChevronRight size={18} aria-hidden="true" />
       </button>
