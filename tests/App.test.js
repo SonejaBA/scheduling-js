@@ -46,7 +46,7 @@ test('the grid keeps staff columns in the supplied order', () => {
   const headers = html.match(/<thead>.*?<\/thead>/s)[0]
 
   assert.match(headers, /Zoe.*Alex/)
-  assert.equal(headers.match(/scope="col"/g).length, 3) // Time plus two people
+  assert.equal(headers.match(/scope="col"/g).length, 6) // Time plus two people + three station headers
 })
 
 test('schedule page shows a loading state while its date loads', () => {
