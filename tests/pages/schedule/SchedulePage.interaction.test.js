@@ -99,3 +99,56 @@ test('dragging across schedule cells paints the selected assignment', async () =
   })
   assert.equal(middleCell.getAttribute('aria-label'), 'Alice, 12:00 PM: Lunch')
 })
+
+test('diagonal dragging paints the cells along its path', async () => {
+  const user = userEvent.setup()
+
+  render(createElement(SchedulePage, {
+    staff: [
+      { id: 'alice-id', name: 'Alice' },
+      { id: 'bea-id', name: 'Bea' },
+      { id: 'cara-id', name: 'Cara' },
+    ],
+  }))
+
+  await user.click(screen.getByRole('button', { name: 'Select Lunch' }))
+
+  const firstCell = screen.getByRole('button', {
+    name: 'Alice, 8:00 AM: empty',
+  })
+  const lastCell = screen.getByRole('button', {
+    name: 'Cara, 9:00 AM: empty',
+  })
+
+  await user.pointer([
+    { keys: '[MouseLeft>]', target: firstCell },
+    { target: lastCell },
+    { keys: '[/MouseLeft]' },
+  ])
+
+  assert.ok(screen.getByRole('button', { name: 'Alice, 8:00 AM: Lunch' }))
+  assert.ok(screen.getByRole('button', { name: 'Bea, 8:30 AM: Lunch' }))
+  assert.ok(screen.getByRole('button', { name: 'Cara, 9:00 AM: Lunch' }))
+})
+
+test('double-clicking a painted cell clears it', async () => {
+  const user = userEvent.setup()
+
+  render(createElement(SchedulePage, {
+    staff: [{ id: 'alice-id', name: 'Alice' }],
+  }))
+
+  await user.click(screen.getByRole('button', { name: 'Select Lab' }))
+  await user.click(screen.getByRole('button', {
+    name: 'Alice, 8:00 AM: empty',
+  }))
+
+  // Keep the painting click outside the grid's 500 ms repeat-click window.
+  await new Promise(resolve => setTimeout(resolve, 501))
+
+  await user.dblClick(screen.getByRole('button', {
+    name: 'Alice, 8:00 AM: Lab',
+  }))
+
+  assert.ok(screen.getByRole('button', { name: 'Alice, 8:00 AM: empty' }))
+})
