@@ -7,6 +7,37 @@ import {
 } from './assignmentData.js'
 
 const trackedStations = ['Lab', 'FC', 'Lobby']
+const stationColumnWidth = 64
+const headcountWidth = stationColumnWidth * trackedStations.length
+
+function ScheduleFrame({ gridContainerRef, isClearing, onMouseLeave, children }) {
+  return (
+    <div
+      ref={gridContainerRef}
+      className={`relative isolate overflow-hidden rounded-xl border bg-white shadow-sm ${
+        isClearing ? 'border-red-500' : 'border-slate-200'
+      }`}
+      onMouseLeave={onMouseLeave}
+    >
+      <div className="overflow-x-auto">
+        {children}
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 z-40 w-2 bg-linear-to-l from-slate-900/20 to-transparent"
+        style={{ right: headcountWidth }}
+      />
+
+      {isClearing && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-50 rounded-xl shadow-[inset_0_0_24px_rgba(239,68,68,0.3),inset_0_0_8px_rgba(239,68,68,0.45)]"
+        />
+      )}
+    </div>
+  )
+}
 
 export default function ScheduleGrid({
   staff,
@@ -27,14 +58,13 @@ export default function ScheduleGrid({
   const lastMouseDownCellRef = useRef(null)
   const gridContainerRef = useRef(null)
   const timeColumnWidth = 96
-  const stationColumnWidth = 64
   const tableWidth = Math.max(
     gridWidth,
     672,
-    timeColumnWidth + stationColumnWidth * trackedStations.length + staff.length * 72,
+    timeColumnWidth + headcountWidth + staff.length * 72,
   )
   const staffColumnWidth = staff.length
-    ? (tableWidth - timeColumnWidth - stationColumnWidth * trackedStations.length) / staff.length
+    ? (tableWidth - timeColumnWidth - headcountWidth) / staff.length
     : 0
   const showStaffNames = staffColumnWidth >= 88
 
@@ -112,11 +142,9 @@ export default function ScheduleGrid({
   }
 
   return (
-    <div
-      ref={gridContainerRef}
-      className={`relative isolate overflow-x-auto rounded-xl border bg-white shadow-sm ${
-        isClearing ? 'border-red-500' : 'border-slate-200'
-      }`}
+    <ScheduleFrame
+      gridContainerRef={gridContainerRef}
+      isClearing={isClearing}
       onMouseLeave={() => setHoveredCell(null)}
     >
       <table
@@ -159,8 +187,11 @@ export default function ScheduleGrid({
               <th
                 key={station}
                 scope="col"
-                className="sticky z-30 w-16 border-l border-slate-200 bg-slate-100 px-1 text-center text-xs font-semibold text-slate-700"
-                style={{ right: `${(trackedStations.length - stationIndex - 1) * stationColumnWidth}px` }}
+                className="sticky z-30 border-l border-slate-200 bg-slate-100 px-1 text-center text-xs font-semibold text-slate-700"
+                style={{
+                  width: stationColumnWidth,
+                  right: (trackedStations.length - stationIndex - 1) * stationColumnWidth,
+                }}
               >
                 {station}
               </th>
@@ -266,7 +297,7 @@ export default function ScheduleGrid({
                     aria-label={`${station} headcount`}
                     className="sticky z-10 border-t border-l border-slate-200 text-center"
                     style={{
-                      right: `${(trackedStations.length - stationIndex - 1) * stationColumnWidth}px`,
+                      right: (trackedStations.length - stationIndex - 1) * stationColumnWidth,
                       backgroundColor: colors.backgroundColor,
                       color: colors.color,
                     }}
@@ -281,14 +312,6 @@ export default function ScheduleGrid({
           ))}
         </tbody>
       </table>
-
-      {isClearing && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-0 z-40 rounded-xl shadow-[inset_0_0_24px_rgba(239,68,68,0.3),inset_0_0_8px_rgba(239,68,68,0.45)]"
-          style={{ width: `${tableWidth}px`, height: '100%' }}
-        />
-      )}
-    </div>
+    </ScheduleFrame>
   )
 }
