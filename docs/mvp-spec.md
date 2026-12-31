@@ -66,11 +66,9 @@ But for Lab, FC, and Lobby, as I hover over the statuses, there should be a drop
 - FC: FC1, FC2, FC3, FC Training
 - Lobby: Lobby, Lobby Training
 
-When double-clicking a staff cell, start a clear stroke. While the second click is held, dragging across cells should clear each cell the pointer moves over. Additionally, when Ctrl-Z is pressed, the most recently changed cell should be reverted back to the original status it had prior to the change.
+When double-clicking a staff cell, start a clear stroke. While the second click is held, dragging across cells should clear each cell the pointer moves over.
 
-Ctrl-Z must undo only one cell at a time, even when the cells were changed during a drag. Each additional Ctrl-Z press should revert one additional cell, in reverse order of modification.
-
-Preserve normal text undo in inputs. Make sure that left-click paint drags and double-click clear drags can go across the columns.
+Make sure that left-click paint drags and double-click clear drags can go across the columns.
 
 ## Date logic
 
