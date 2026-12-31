@@ -52,6 +52,7 @@ export default function ScheduleGrid({
 }) {
   const [hoveredCell, setHoveredCell] = useState(null)
   const [gridWidth, setGridWidth] = useState(0)
+  const [truncatedStaffIds, setTruncatedStaffIds] = useState(() => new Set())
   const isPaintingRef = useRef(false)
   const paintModeRef = useRef('paint')
   const lastPaintCellRef = useRef(null)
@@ -66,7 +67,6 @@ export default function ScheduleGrid({
   const staffColumnWidth = staff.length
     ? (tableWidth - timeColumnWidth - headcountWidth) / staff.length
     : 0
-  const showStaffNames = staffColumnWidth >= 88
 
   useEffect(() => {
     const gridContainer = gridContainerRef.current
@@ -81,6 +81,30 @@ export default function ScheduleGrid({
 
     return () => resizeObserver.disconnect()
   }, [])
+
+  useEffect(() => {
+    const gridContainer = gridContainerRef.current
+
+    if (!gridContainer) return
+
+    const nameLabels = Array.from(gridContainer.querySelectorAll('[data-staff-name]'))
+
+    function updateTruncatedNames() {
+      const nextTruncatedIds = new Set(
+        nameLabels
+          .filter(label => label.scrollWidth > label.clientWidth)
+          .map(label => label.dataset.staffName),
+      )
+
+      setTruncatedStaffIds(nextTruncatedIds)
+    }
+
+    const resizeObserver = new ResizeObserver(updateTruncatedNames)
+    nameLabels.forEach(label => resizeObserver.observe(label))
+    updateTruncatedNames()
+
+    return () => resizeObserver.disconnect()
+  }, [staff])
 
   useEffect(() => {
     function stopPainting() {
@@ -149,7 +173,7 @@ export default function ScheduleGrid({
     >
       <table
         aria-label="Staff schedule"
-        className="h-[calc(100dvh-13.5rem)] w-full table-fixed border-separate border-spacing-0 text-sm"
+        className="h-[calc(100dvh-13.5rem)] w-full table-fixed border-separate border-spacing-0 text-sm lg:h-[calc(100dvh-17rem)]"
         style={{ minWidth: `${tableWidth}px` }}
       >
         {/* Table header */}
@@ -169,12 +193,16 @@ export default function ScheduleGrid({
                   scope="col"
                   className={`group relative h-12 border-l border-slate-200 font-semibold ${isHoveredColumn ? 'bg-teal-100' : ''}`}
                 >
-                  <div className="flex items-center justify-center">
-                    <span aria-label={person.name}>
-                      {showStaffNames ? person.name : person.name[0]}
+                  <div className="w-full min-w-0 px-1">
+                    <span
+                      aria-label={person.name}
+                      className="block truncate"
+                      data-staff-name={person.id}
+                    >
+                      {person.name}
                     </span>
                   </div>
-                  {!showStaffNames && (
+                  {truncatedStaffIds.has(String(person.id)) && (
                     <span className="invisible absolute left-1/2 top-full z-20 -translate-x-1/2 whitespace-nowrap rounded bg-slate-900 px-2 py-1 text-xs font-medium text-white group-hover:visible">
                       {person.name}
                     </span>

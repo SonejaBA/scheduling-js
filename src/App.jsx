@@ -85,9 +85,9 @@ export default function App() {
   }
 
   return (
-    <main className="min-h-dvh bg-slate-50 px-4 py-4 text-slate-900 sm:px-8">
-      <div className="mx-auto">
-        <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div className="app-background min-h-dvh text-slate-900">
+      <header className="glass-surface sticky top-0 z-50">
+        <div className="mx-auto flex min-h-18 flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
           <h1 className="flex items-center gap-3 text-2xl font-semibold tracking-tight">
             <span className="rounded-xl bg-teal-700 p-2.5 text-white">
               <CalendarDays size={22} aria-hidden="true" />
@@ -95,7 +95,7 @@ export default function App() {
             Staff schedule
           </h1>
 
-          <nav aria-label="Main pages" className="flex items-center gap-2">
+          <nav aria-label="Main pages" className="glass-surface flex items-center gap-1 rounded-xl p-1">
             <button
               type="button"
               aria-current={activePage === 'schedule' ? 'page' : undefined}
@@ -113,8 +113,10 @@ export default function App() {
               Manage staff
             </button>
           </nav>
-        </header>
+        </div>
+      </header>
 
+      <main className="mx-auto px-4 py-5 sm:px-8 sm:py-7">
         {staffError && (
           <p role="alert" className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
             Could not load or save staff: {staffError}
@@ -134,7 +136,7 @@ export default function App() {
             onReorderStaff={handleReorderStaff}
           />
         )}
-      </div>
-    </main>
+      </main>
+    </div>
   )
 }

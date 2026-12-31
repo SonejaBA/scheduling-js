@@ -53,5 +53,6 @@ test('schedule page shows a loading state while its date loads', () => {
   const html = renderSchedule([])
 
   assert.match(html, /Loading schedule/)
-  assert.doesNotMatch(html, /<table/)
+  assert.match(html, /role="status"/)
+  assert.match(html, /aria-hidden="true".*?<table/s)
 })

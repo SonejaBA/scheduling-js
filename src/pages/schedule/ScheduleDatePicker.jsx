@@ -8,26 +8,26 @@ export default function ScheduleDatePicker({
   onMoveDate,
 }) {
   return (
-    <div className="inline-grid shrink-0 grid-cols-[auto_auto_auto_auto] grid-rows-[auto_auto] items-center gap-x-1 rounded-xl border border-slate-200 bg-white p-1">
+    <div className="glass-surface inline-grid h-14 shrink-0 grid-cols-[auto_auto_auto_auto] items-center gap-x-1 rounded-xl p-1">
       <button
         type="button"
         aria-label="Previous day"
         onClick={() => onMoveDate(-1)}
-        className="col-start-1 row-start-1 rounded p-2 text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-700"
+        className="col-start-1 rounded p-2 text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-700"
       >
         <ChevronLeft size={18} aria-hidden="true" />
       </button>
 
-      <div className="col-start-2 row-start-1 flex flex-col items-center justify-center">
-        <span className="text-center text-sm font-medium text-slate-800 -mb-1">
+      <div className="col-start-2 flex flex-col items-center justify-center mt-1">
+        <span className="text-center text-sm font-medium text-slate-800">
           {formatDateLabel(date)}
         </span>
-        <span className="text-center text-xs font-medium text-slate-600">
+        <span className="text-center text-[13px] font-medium text-slate-600">
           {weekday}
         </span>
       </div>
       
-      <div className="relative col-start-3 row-start-1">
+      <div className="relative col-start-3">
         <label
           htmlFor="schedule-date"
           className="flex cursor-pointer rounded p-2 text-slate-600 hover:bg-slate-100"
@@ -49,7 +49,7 @@ export default function ScheduleDatePicker({
         type="button"
         aria-label="Next day"
         onClick={() => onMoveDate(1)}
-        className="col-start-4 row-start-1 rounded p-2 text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-700"
+        className="col-start-4 rounded p-2 text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-700"
       >
         <ChevronRight size={18} aria-hidden="true" />
       </button>
