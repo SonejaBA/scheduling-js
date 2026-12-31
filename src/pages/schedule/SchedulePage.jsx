@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import AssignmentPalette from './AssignmentPalette.jsx'
 import ScheduleDatePicker from './ScheduleDatePicker.jsx'
+import ScheduleGridSkeleton from './ScheduleGridSkeleton.jsx'
 import { addDays, getLocalDateString, getWeekdayName } from './dateUtils.js'
 import { timeSlots } from './gridData.js'
 import ScheduleGrid from './ScheduleGrid.jsx'
@@ -163,9 +164,11 @@ export default function SchedulePage({
         </p>
       )}
 
-      {isLoading || loadedDate !== selectedDate ? (
+      {isLoading ? (
+        <ScheduleGridSkeleton staff={staff} timeSlots={timeSlots} />
+      ) : loadedDate !== selectedDate ? (
         <p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600" role="status">
-          {isLoading ? 'Loading schedule…' : 'Schedule unavailable until it can be loaded.'}
+          Schedule unavailable until it can be loaded.
         </p>
       ) : staff.length === 0 ? (
         <p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">
