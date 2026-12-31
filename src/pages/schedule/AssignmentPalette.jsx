@@ -26,7 +26,7 @@ export default function AssignmentPalette({ selectedKey, onSelect }) {
   return (
     <section
       aria-label="Schedule assignments"
-      className="glass-surface relative z-30 flex flex-wrap justify-end gap-2 rounded-xl p-1.5"
+      className="glass-surface relative z-30 flex min-h-14 flex-wrap items-center justify-end gap-2 rounded-xl p-1"
     >
       {assignmentGroups.map(group => {
         const defaultAssignment = group.assignments.find(
