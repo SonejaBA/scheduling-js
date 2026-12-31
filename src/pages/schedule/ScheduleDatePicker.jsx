@@ -18,11 +18,11 @@ export default function ScheduleDatePicker({
         <ChevronLeft size={18} aria-hidden="true" />
       </button>
 
-      <div className="col-start-2 flex flex-col items-center justify-center">
-        <span className="text-center text-sm font-medium text-slate-800 -mb-1">
+      <div className="col-start-2 flex flex-col items-center justify-center mt-1">
+        <span className="text-center text-sm font-medium text-slate-800">
           {formatDateLabel(date)}
         </span>
-        <span className="text-center text-xs font-medium text-slate-600">
+        <span className="text-center text-[13px] font-medium text-slate-600">
           {weekday}
         </span>
       </div>
