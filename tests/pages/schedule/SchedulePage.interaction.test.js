@@ -44,12 +44,24 @@ const vite = await createServer({
   optimizeDeps: { noDiscovery: true },
 })
 const { default: SchedulePage } = await vite.ssrLoadModule('/src/pages/schedule/SchedulePage.jsx')
+const { default: MasterSchedulePage } = await vite.ssrLoadModule('/src/pages/schedule/MasterSchedulePage.jsx')
 
 async function renderSchedulePage(staff, options = {}) {
   render(createElement(SchedulePage, {
     staff,
     getScheduleForDate: loadEmptySchedule,
     saveScheduleForDate: saveScheduleWithoutNetwork,
+    ...options,
+  }))
+
+  await screen.findByRole('table', { name: 'Staff schedule' })
+}
+
+async function renderMasterSchedulePage(staff, options = {}) {
+  render(createElement(MasterSchedulePage, {
+    staff,
+    getMasterScheduleForWeekday: async () => ({}),
+    saveMasterScheduleForWeekday: async () => {},
     ...options,
   }))
 
@@ -231,4 +243,161 @@ test('assignments stay separate when switching between dates', async () => {
   fireEvent.change(datePicker, { target: { value: '2026-05-04' } })
   await screen.findByRole('button', { name: 'Alice, 8:00 AM: Lab' })
   assert.ok(screen.getByRole('button', { name: 'Alice, 8:00 AM: Lab' }))
+})
+
+test('summoning copies the selected date weekday template into unsaved daily changes', async () => {
+  const user = userEvent.setup()
+  const requestedWeekdays = []
+  const savedSchedules = []
+
+  await renderSchedulePage([{ id: 'alice-id', name: 'Alice' }], {
+    getMasterScheduleForWeekday: async weekday => {
+      requestedWeekdays.push(weekday)
+      return { 'alice-id': { '8:00 AM': 'lab' } }
+    },
+    saveScheduleForDate: async (date, schedule) => {
+      savedSchedules.push({ date, schedule })
+    },
+    confirmScheduleReplacement: () => true,
+  })
+
+  const datePicker = screen.getByLabelText('Schedule date')
+  fireEvent.change(datePicker, { target: { value: '2026-05-06' } })
+  await screen.findByRole('table', { name: 'Staff schedule' })
+
+  const summonButton = screen.getByRole('button', { name: 'Summon master' })
+  assert.equal(summonButton.disabled, true)
+  await user.click(screen.getByRole('button', { name: 'Unlock master summon' }))
+  assert.equal(summonButton.disabled, false)
+
+  await user.click(screen.getByRole('button', { name: 'Summon master' }))
+  await screen.findByRole('button', { name: 'Alice, 8:00 AM: Lab' })
+
+  assert.deepEqual(requestedWeekdays, [3])
+  assert.equal(summonButton.disabled, true)
+  assert.equal(savedSchedules.length, 0)
+  assert.equal(screen.getByRole('button', { name: 'Save changes' }).disabled, false)
+
+  await user.click(screen.getByRole('button', { name: 'Save changes' }))
+  assert.deepEqual(savedSchedules, [{
+    date: '2026-05-06',
+    schedule: { 'alice-id': { '8:00 AM': 'lab' } },
+  }])
+})
+
+test('summoning over a populated day asks before replacing it', async () => {
+  const user = userEvent.setup()
+  let replacementPromptCount = 0
+  let masterScheduleLoadCount = 0
+
+  await renderSchedulePage([{ id: 'alice-id', name: 'Alice' }], {
+    getScheduleForDate: async () => ({ 'alice-id': { '8:00 AM': 'lobby' } }),
+    getMasterScheduleForWeekday: async () => {
+      masterScheduleLoadCount += 1
+      return { 'alice-id': { '8:00 AM': 'lab' } }
+    },
+    confirmScheduleReplacement: () => {
+      replacementPromptCount += 1
+      return false
+    },
+  })
+
+  await user.click(screen.getByRole('button', { name: 'Unlock master summon' }))
+  await user.click(screen.getByRole('button', { name: 'Summon master' }))
+
+  assert.equal(replacementPromptCount, 1)
+  assert.equal(masterScheduleLoadCount, 0)
+  assert.ok(screen.getByRole('button', { name: 'Alice, 8:00 AM: Lobby' }))
+  assert.ok(screen.getByRole('button', { name: 'Unlock master summon' }))
+})
+
+test('confirming replacement summons over the populated day', async () => {
+  const user = userEvent.setup()
+  let replacementPromptCount = 0
+
+  await renderSchedulePage([{ id: 'alice-id', name: 'Alice' }], {
+    getScheduleForDate: async () => ({ 'alice-id': { '8:00 AM': 'lobby' } }),
+    getMasterScheduleForWeekday: async () => ({
+      'alice-id': { '8:00 AM': 'lab' },
+    }),
+    confirmScheduleReplacement: () => {
+      replacementPromptCount += 1
+      return true
+    },
+  })
+
+  await user.click(screen.getByRole('button', { name: 'Unlock master summon' }))
+  await user.click(screen.getByRole('button', { name: 'Summon master' }))
+
+  assert.equal(replacementPromptCount, 1)
+  await screen.findByRole('button', { name: 'Alice, 8:00 AM: Lab' })
+  assert.equal(screen.getByRole('button', { name: 'Save changes' }).disabled, false)
+})
+
+test('summon errors are shown without changing the current schedule', async () => {
+  const user = userEvent.setup()
+
+  await renderSchedulePage([{ id: 'alice-id', name: 'Alice' }], {
+    getMasterScheduleForWeekday: async () => {
+      throw new Error('Request denied')
+    },
+  })
+
+  await user.click(screen.getByRole('button', { name: 'Unlock master summon' }))
+  await user.click(screen.getByRole('button', { name: 'Summon master' }))
+
+  assert.match((await screen.findByRole('alert')).textContent, /Request denied/)
+  assert.ok(screen.getByRole('button', { name: 'Alice, 8:00 AM: empty' }))
+  assert.equal(screen.getByRole('button', { name: 'Save changes' }).disabled, true)
+})
+
+test('master schedule loads each weekday from its own saved template', async () => {
+  const weekdayLoads = []
+
+  await renderMasterSchedulePage([{ id: 'alice-id', name: 'Alice' }], {
+    getMasterScheduleForWeekday: async weekday => {
+      weekdayLoads.push(weekday)
+      return weekday === 1 ? { 'alice-id': { '8:00 AM': 'lab' } } : {}
+    },
+  })
+
+  assert.ok(screen.getByRole('button', { name: 'Alice, 8:00 AM: Lab' }))
+  assert.equal(screen.getByRole('button', { name: 'Save changes' }).disabled, true)
+
+  await userEvent.setup().click(screen.getByRole('button', { name: 'Tuesday' }))
+  await screen.findByRole('button', { name: 'Alice, 8:00 AM: empty' })
+  assert.deepEqual(weekdayLoads, [1, 2])
+})
+
+test('master schedule saves changed templates and disables save after reverting edits', async () => {
+  const user = userEvent.setup()
+  const savedTemplates = []
+
+  await renderMasterSchedulePage([{ id: 'alice-id', name: 'Alice' }], {
+    saveMasterScheduleForWeekday: async (weekday, schedule) => {
+      savedTemplates.push({ weekday, schedule })
+    },
+  })
+
+  const saveButton = screen.getByRole('button', { name: 'Save changes' })
+  assert.equal(saveButton.disabled, true)
+
+  await user.click(screen.getByRole('button', { name: 'Select Lab' }))
+  await user.click(screen.getByRole('button', { name: 'Alice, 8:00 AM: empty' }))
+  assert.equal(saveButton.disabled, false)
+
+  await new Promise(resolve => setTimeout(resolve, 501))
+  await user.dblClick(screen.getByRole('button', { name: 'Alice, 8:00 AM: Lab' }))
+  assert.ok(screen.getByRole('button', { name: 'Alice, 8:00 AM: empty' }))
+  assert.equal(saveButton.disabled, true)
+
+  await user.click(screen.getByRole('button', { name: 'Alice, 8:00 AM: empty' }))
+  assert.equal(saveButton.disabled, false)
+  await user.click(saveButton)
+  await screen.findByRole('button', { name: 'Save changes' })
+  assert.deepEqual(savedTemplates, [{
+    weekday: 1,
+    schedule: { 'alice-id': { '8:00 AM': 'lab' } },
+  }])
+  assert.equal(saveButton.disabled, true)
 })
