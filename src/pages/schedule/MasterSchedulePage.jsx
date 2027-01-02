@@ -138,7 +138,7 @@ export default function MasterSchedulePage({
   }
 
   return (
-    <section aria-labelledby="master-schedule-title" className="mx-auto max-w-5xl">
+    <section aria-labelledby="master-schedule-title">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div aria-label="Template weekday" className="glass-surface flex flex-wrap gap-1 rounded-xl p-1" role="group">
           {weekdays.map(weekday => (
