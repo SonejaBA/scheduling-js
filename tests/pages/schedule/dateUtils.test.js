@@ -3,6 +3,7 @@ import test from 'node:test'
 import {
   addDays,
   formatDateLabel,
+  getIsoWeekday,
   getLocalDateString,
   getWeekdayName,
 } from '../../../src/pages/schedule/dateUtils.js'
@@ -23,6 +24,12 @@ test('adding days handles month, year, and leap-day boundaries', () => {
 test('weekday name matches the selected calendar date', () => {
   assert.equal(getWeekdayName('2026-05-04'), 'Monday')
   assert.equal(getWeekdayName('2026-05-09'), 'Saturday')
+})
+
+test('ISO weekday number maps Monday to one and Sunday to seven', () => {
+  assert.equal(getIsoWeekday('2026-05-04'), 1)
+  assert.equal(getIsoWeekday('2026-05-06'), 3)
+  assert.equal(getIsoWeekday('2026-05-10'), 7)
 })
 
 test('date label uses the month/day/year display format', () => {

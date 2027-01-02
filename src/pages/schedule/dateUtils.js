@@ -28,6 +28,13 @@ export function getWeekdayName(dateString) {
   return new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(date)
 }
 
+export function getIsoWeekday(dateString) {
+  const [year, month, day] = dateString.split('-').map(Number)
+  const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay()
+
+  return weekday === 0 ? 7 : weekday
+}
+
 export function formatDateLabel(dateString) {
   const [year, month, day] = dateString.split('-')
 

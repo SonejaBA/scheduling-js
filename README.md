@@ -6,6 +6,7 @@ A React web app for building staff schedules in a 30-minute grid. Staff members 
 
 - Assign station and status colors to staff and time slots.
 - Move between schedule dates and save changes for the selected date.
+- Summon the matching weekday template into a daily schedule before saving it.
 - Edit and save reusable Monday-to-Friday master schedule templates.
 - Add, rename, delete, and reorder staff members.
 - Keep staff assignments attached to each staff member when the list is reordered.

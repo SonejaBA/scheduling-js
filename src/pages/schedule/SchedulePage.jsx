@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
+import { Lock, LockOpen } from 'lucide-react'
 import AssignmentPalette from './AssignmentPalette.jsx'
 import ScheduleDatePicker from './ScheduleDatePicker.jsx'
 import ScheduleGridSkeleton from './ScheduleGridSkeleton.jsx'
-import { addDays, getLocalDateString, getWeekdayName } from './dateUtils.js'
+import { addDays, getIsoWeekday, getLocalDateString, getWeekdayName } from './dateUtils.js'
 import { timeSlots } from './gridData.js'
 import ScheduleGrid from './ScheduleGrid.jsx'
+import { getMasterSchedule } from './masterScheduleRepository.js'
 import { getSchedule, saveSchedule } from './scheduleRepository.js'
 import { schedulesAreEqual } from './scheduleComparison.js'
 
@@ -12,6 +14,8 @@ export default function SchedulePage({
   staff,
   getScheduleForDate = getSchedule,
   saveScheduleForDate = saveSchedule,
+  getMasterScheduleForWeekday = getMasterSchedule,
+  confirmScheduleReplacement = message => window.confirm(message),
 }) {
   const [selectedDate, setSelectedDate] = useState(getLocalDateString)
   const [selectedAssignment, setSelectedAssignment] = useState(null)
@@ -20,6 +24,8 @@ export default function SchedulePage({
   const [loadedDate, setLoadedDate] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
+  const [isSummoning, setIsSummoning] = useState(false)
+  const [isSummonUnlocked, setIsSummonUnlocked] = useState(false)
   const [savedSchedulesByDate, setSavedSchedulesByDate] = useState({})
   const [saveError, setSaveError] = useState('')
   const schedule = schedulesByDate[selectedDate] ?? {}
@@ -75,6 +81,12 @@ export default function SchedulePage({
 
   function handleMoveDate(numberOfDays) {
     setSelectedDate(currentDate => addDays(currentDate, numberOfDays))
+    setIsSummonUnlocked(false)
+  }
+
+  function handleDateSelect(date) {
+    setSelectedDate(date)
+    setIsSummonUnlocked(false)
   }
 
   function handleCellPaint(staffId, time) {
@@ -121,6 +133,39 @@ export default function SchedulePage({
     setIsClearing(true)
   }
 
+  async function handleSummonMaster() {
+    if (!isSummonUnlocked || isLoading || isSaving || isSummoning || loadedDate !== selectedDate) return
+
+    const scheduleHasAssignments = !schedulesAreEqual(schedule, {})
+    if (scheduleHasAssignments || isDirty) {
+      const shouldReplace = confirmScheduleReplacement(
+        'Summoning the master schedule will replace this day and its unsaved edits. Continue?',
+      )
+      if (!shouldReplace) {
+        setIsSummonUnlocked(false)
+        return
+      }
+    }
+
+    const dateBeingSummoned = selectedDate
+    const weekdayNumber = getIsoWeekday(dateBeingSummoned)
+    setIsSummoning(true)
+    setSaveError('')
+
+    try {
+      const masterSchedule = await getMasterScheduleForWeekday(weekdayNumber)
+      setSchedulesByDate(currentSchedules => ({
+        ...currentSchedules,
+        [dateBeingSummoned]: masterSchedule,
+      }))
+      setIsSummonUnlocked(false)
+    } catch (error) {
+      setSaveError(`Could not summon this master schedule: ${error.message}`)
+    } finally {
+      setIsSummoning(false)
+    }
+  }
+
   async function handleSaveChanges() {
     if (!isDirty || isSaving) return
 
@@ -148,7 +193,7 @@ export default function SchedulePage({
         <ScheduleDatePicker
           date={selectedDate}
           weekday={weekday}
-          onDateChange={setSelectedDate}
+          onDateChange={handleDateSelect}
           onMoveDate={handleMoveDate}
         />
 
@@ -175,7 +220,7 @@ export default function SchedulePage({
           Add staff in <strong>Manage staff</strong> to see the schedule grid.
         </p>
       ) : (
-        <div aria-busy={isSaving} className={isSaving ? 'pointer-events-none opacity-70' : ''}>
+        <div aria-busy={isSaving || isSummoning} className={isSaving || isSummoning ? 'pointer-events-none opacity-70' : ''}>
           <ScheduleGrid
             staff={staff}
             timeSlots={timeSlots}
@@ -190,7 +235,34 @@ export default function SchedulePage({
         </div>
       )}
 
-      <div className="mt-4 flex justify-end">
+      <div className="mt-4 flex items-center justify-between gap-3">
+        <div className="glass-surface flex rounded-xl p-1">
+          <div className="flex overflow-hidden rounded-lg">
+            <button
+              type="button"
+              onClick={handleSummonMaster}
+              disabled={!isSummonUnlocked || isLoading || isSaving || isSummoning || loadedDate !== selectedDate}
+              className="bg-teal-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-teal-800 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:bg-slate-300"
+            >
+              {isSummoning ? 'Summoning…' : 'Summon master'}
+            </button>
+
+            <button
+              type="button"
+              aria-label={isSummonUnlocked ? 'Lock master summon' : 'Unlock master summon'}
+              aria-pressed={isSummonUnlocked}
+              title={isSummonUnlocked ? 'Lock master summon' : 'Unlock master summon'}
+              onClick={() => setIsSummonUnlocked(currentlyUnlocked => !currentlyUnlocked)}
+              disabled={isLoading || isSaving || isSummoning || loadedDate !== selectedDate}
+              className="inline-flex min-w-10 items-center justify-center border-l border-white/30 bg-teal-700 px-2 text-white transition hover:bg-teal-800 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isSummonUnlocked
+                ? <LockOpen size={16} aria-hidden="true" />
+                : <Lock size={16} aria-hidden="true" />}
+            </button>
+          </div>
+        </div>
+
         <div className="glass-surface flex items-center gap-3 rounded-xl p-1">
           {isDirty && !isSaving && !saveError && (
             <span className="px-1 text-xs text-slate-600">Unsaved changes</span>
@@ -198,10 +270,10 @@ export default function SchedulePage({
           <button
             type="button"
             onClick={handleSaveChanges}
-            disabled={!isDirty || isSaving || isLoading || loadedDate !== selectedDate}
+            disabled={!isDirty || isSaving || isSummoning || isLoading || loadedDate !== selectedDate}
             className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300"
           >
-            {isSaving ? 'Saving…' : 'Save changes'}
+            {isSaving ? 'Saving…' : isSummoning ? 'Summoning…' : 'Save changes'}
           </button>
         </div>
       </div>
