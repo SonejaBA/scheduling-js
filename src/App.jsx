@@ -128,7 +128,7 @@ export default function App() {
         ) : activePage === 'schedule' ? (
           <SchedulePage staff={staff} />
         ) : activePage === 'master-schedule' ? (
-          <MasterSchedulePage />
+          <MasterSchedulePage staff={staff} />
         ) : (
           <StaffPage
             staff={staff}
