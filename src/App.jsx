@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { CalendarDays } from 'lucide-react'
 import SchedulePage from './pages/schedule/SchedulePage.jsx'
+import MasterSchedulePage from './pages/schedule/MasterSchedulePage.jsx'
 import StaffPage from './pages/staff/StaffPage.jsx'
 import {
   addStaff,
@@ -96,22 +97,21 @@ export default function App() {
           </h1>
 
           <nav aria-label="Main pages" className="glass-surface flex items-center gap-1 rounded-xl p-1">
-            <button
-              type="button"
-              aria-current={activePage === 'schedule' ? 'page' : undefined}
-              className={`rounded-lg px-3 py-2 text-sm font-medium ${activePage === 'schedule' ? 'bg-teal-700 text-white' : 'text-slate-600 hover:bg-slate-200'}`}
-              onClick={() => setActivePage('schedule')}
-            >
-              Schedule
-            </button>
-            <button
-              type="button"
-              aria-current={activePage === 'staff' ? 'page' : undefined}
-              className={`rounded-lg px-3 py-2 text-sm font-medium ${activePage === 'staff' ? 'bg-teal-700 text-white' : 'text-slate-600 hover:bg-slate-200'}`}
-              onClick={() => setActivePage('staff')}
-            >
-              Manage staff
-            </button>
+            {[
+              { id: 'schedule', label: 'Schedule' },
+              { id: 'master-schedule', label: 'Master schedule' },
+              { id: 'staff', label: 'Manage staff' },
+            ].map(page => (
+              <button
+                key={page.id}
+                type="button"
+                aria-current={activePage === page.id ? 'page' : undefined}
+                className={`rounded-lg px-3 py-2 text-sm font-medium ${activePage === page.id ? 'bg-teal-700 text-white' : 'text-slate-600 hover:bg-slate-200'}`}
+                onClick={() => setActivePage(page.id)}
+              >
+                {page.label}
+              </button>
+            ))}
           </nav>
         </div>
       </header>
@@ -127,6 +127,8 @@ export default function App() {
           <p role="status" className="text-sm text-slate-600">Loading staff…</p>
         ) : activePage === 'schedule' ? (
           <SchedulePage staff={staff} />
+        ) : activePage === 'master-schedule' ? (
+          <MasterSchedulePage />
         ) : (
           <StaffPage
             staff={staff}
