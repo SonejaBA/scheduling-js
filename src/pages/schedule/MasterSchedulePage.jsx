@@ -140,14 +140,14 @@ export default function MasterSchedulePage({
   return (
     <section aria-labelledby="master-schedule-title">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
-        <div aria-label="Template weekday" className="glass-surface flex flex-wrap gap-1 rounded-xl p-1" role="group">
+        <div aria-label="Template weekday" className="glass-surface flex h-14 flex-wrap items-center gap-1 rounded-xl p-1" role="group">
           {weekdays.map(weekday => (
             <button
               key={weekday.number}
               type="button"
               aria-pressed={selectedWeekday.number === weekday.number}
               onClick={() => setSelectedWeekday(weekday)}
-              className={`rounded-lg px-3 py-2 text-sm font-medium ${selectedWeekday.number === weekday.number ? 'bg-teal-700 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+              className={`rounded-lg px-3 py-2 text-sm h-11 font-medium ${selectedWeekday.number === weekday.number ? 'bg-teal-700 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
             >
               {weekday.name}
             </button>
